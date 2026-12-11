@@ -19,7 +19,6 @@
         "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-vue": "^6.1.1",
         "tailwindcss": "^4.3.3",
-        "three": "^0.187.0",
         "typescript": "^5.9.3",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
         "vue": "^3.5.47",
@@ -27,7 +26,6 @@
     },
     "devDependencies": {
         "@types/node": "^22.13.5",
-        "@types/three": "^0.187.0",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
         "vite-plus": "1.8.0"

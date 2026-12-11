@@ -4,11 +4,17 @@ import { formatQty, formatRupiah, formatTimeWIB, getCategoryVisual } from '@/uti
 import { router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 
-const props = defineProps<{
-    transactions: TransactionRecord[];
-    filters: { date: string; search: string };
-    todayWIB: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        transactions: TransactionRecord[];
+        filters: { date: string; search: string };
+        todayWIB: string;
+        basePath?: string;
+    }>(),
+    {
+        basePath: '/kasir',
+    },
+);
 
 const emit = defineEmits<{
     edit: [tx: TransactionRecord];
@@ -28,7 +34,7 @@ watch(
 
 function applyFilters() {
     router.get(
-        '/',
+        props.basePath,
         {
             date: dateFilter.value,
             search: searchFilter.value,
@@ -70,13 +76,13 @@ function confirmVoid(tx: TransactionRecord) {
 
 <template>
     <div class="flex flex-col">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-            <h3 class="text-lg font-bold text-zinc-900">Transaksi Terakhir</h3>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-base font-semibold text-zinc-950">Transaksi Terakhir</h3>
             <div class="flex items-center gap-2">
                 <button
                     v-if="dateFilter !== todayWIB"
                     type="button"
-                    class="text-xs font-semibold text-zinc-600 hover:text-zinc-900 cursor-pointer"
+                    class="text-xs font-medium text-zinc-600 hover:text-zinc-950 cursor-pointer"
                     @click="showToday"
                 >
                     Hari Ini
@@ -84,7 +90,7 @@ function confirmVoid(tx: TransactionRecord) {
                 <button
                     v-if="dateFilter !== 'all'"
                     type="button"
-                    class="text-sm font-semibold text-brand-blue hover:underline cursor-pointer"
+                    class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
                     @click="showAllDates"
                 >
                     Lihat Semua
@@ -92,15 +98,14 @@ function confirmVoid(tx: TransactionRecord) {
             </div>
         </div>
 
-        <!-- Compact Search & Date Filter -->
         <div class="flex flex-wrap items-center gap-2 mb-3">
             <div class="relative flex-1 min-w-[180px]">
-                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
                 <input
                     v-model="searchFilter"
                     type="search"
                     placeholder="Cari transaksi / kategori..."
-                    class="w-full rounded-xl border border-zinc-200 bg-white pl-9 pr-3 py-2 text-xs text-zinc-900 focus:border-brand-dark focus:outline-none"
+                    class="w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 py-2 text-xs text-zinc-950 focus:border-zinc-950 focus:outline-none"
                     @input="onSearchInput"
                 />
             </div>
@@ -108,34 +113,34 @@ function confirmVoid(tx: TransactionRecord) {
                 v-if="dateFilter !== 'all'"
                 v-model="dateFilter"
                 type="date"
-                class="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 focus:border-brand-dark focus:outline-none"
+                class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-700 focus:border-zinc-950 focus:outline-none"
                 @change="applyFilters"
             />
         </div>
 
         <div
             v-if="transactions.length === 0"
-            class="bg-white rounded-3xl p-10 text-center border border-zinc-200 text-sm text-zinc-500"
+            class="bg-white rounded-xl p-10 text-center border border-zinc-200 text-sm text-zinc-500"
         >
             <i class="ph ph-receipt text-3xl text-zinc-300 block mb-2"></i>
             Belum ada transaksi untuk filter ini.
         </div>
 
-        <div v-else class="flex flex-col gap-3 max-h-[540px] overflow-y-auto no-scrollbar pr-0.5">
+        <div v-else class="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto no-scrollbar pr-0.5">
             <div
                 v-for="tx in transactions"
                 :key="tx.id"
-                class="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-sm border border-zinc-200 hover:border-zinc-300 transition"
+                class="bg-white rounded-xl p-3.5 flex items-center gap-3.5 shadow-2xs border border-zinc-200 hover:border-zinc-300 transition"
             >
                 <div
-                    class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                    class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
                     :class="getCategoryVisual(tx.category).colorClass"
                 >
-                    <i class="text-2xl" :class="getCategoryVisual(tx.category).icon"></i>
+                    <i class="text-xl" :class="getCategoryVisual(tx.category).icon"></i>
                 </div>
 
                 <div class="flex-1 min-w-0">
-                    <h4 class="text-sm font-bold text-zinc-900 truncate">{{ tx.name }}</h4>
+                    <h4 class="text-sm font-semibold text-zinc-950 truncate">{{ tx.name }}</h4>
                     <p class="text-xs text-zinc-500 mt-0.5 truncate">
                         {{ tx.size || 'Tanpa ukuran' }}
                         &bull; Qty: {{ formatQty(tx.qty) }}<span v-if="tx.unit"> {{ tx.unit }}</span>
@@ -144,14 +149,14 @@ function confirmVoid(tx: TransactionRecord) {
                 </div>
 
                 <div class="text-right shrink-0">
-                    <p class="text-sm font-bold text-zinc-900 tabular-nums">{{ formatRupiah(tx.subtotal) }}</p>
+                    <p class="text-sm font-semibold text-zinc-950 tabular-nums">{{ formatRupiah(tx.subtotal) }}</p>
                     <div class="mt-1 flex items-center justify-end gap-2">
-                        <span class="text-[10px] font-bold text-brand-green inline-flex items-center gap-0.5">
+                        <span class="text-[10px] font-semibold text-emerald-600 inline-flex items-center gap-0.5">
                             <i class="ph-fill ph-check-circle"></i> TERSIMPAN
                         </span>
                         <button
                             type="button"
-                            class="text-zinc-400 hover:text-zinc-900 cursor-pointer"
+                            class="text-zinc-400 hover:text-zinc-950 cursor-pointer"
                             title="Edit transaksi"
                             aria-label="Edit transaksi"
                             @click="emit('edit', tx)"
