@@ -9,7 +9,7 @@ Dokumen ini membagi pembangunan aplikasi menjadi **4 fase terstruktur** hingga s
 | Fase | Dokumen | Fokus Utama | Output Utama | Status |
 |---|---|---|---|---|
 | **Fase 1** | [fase-1-setup-dan-fondasi-data.md](./fase-1-setup-dan-fondasi-data.md) | Setup proyek & fondasi data | Project Laravel Go + Vue 3 (Inertia), migrasi & model PostgreSQL, domain `normalizer` & `categorizer` + unit test | `[x]` Selesai |
-| **Fase 2** | [fase-2-kasir-cepat-dan-staging-engine.md](./fase-2-kasir-cepat-dan-staging-engine.md) | Kasir cepat, staging atomik & omzet | Halaman Kasir (`/`), autocomplete staging, upsert/deduplikasi atomik, dashboard omzet WIB, riwayat & edit/void transaksi | `[ ]` Belum mulai |
+| **Fase 2** | [fase-2-kasir-cepat-dan-staging-engine.md](./fase-2-kasir-cepat-dan-staging-engine.md) | Kasir cepat, staging atomik & omzet | Halaman Kasir (`/`), autocomplete staging, upsert/deduplikasi atomik, dashboard omzet WIB, riwayat & edit/void transaksi | `[x]` Selesai |
 | **Fase 3** | [fase-3-manajemen-staging-dan-ekspor-csv.md](./fase-3-manajemen-staging-dan-ekspor-csv.md) | Manajemen master & ekspor CSV | Halaman Staging (`/staging`), filter/edit/hapus/reset status, ekspor CSV UTF-8 BOM + mode Re-export All | `[ ]` Belum mulai |
 | **Fase 4** | [fase-4-polish-ux-testing-dan-kesiapan-pakai.md](./fase-4-polish-ux-testing-dan-kesiapan-pakai.md) | Polish UX, uji E2E & operasional | Optimasi keyboard & performa, uji batas waktu WIB & file CSV di spreadsheet, panduan operasional toko (`README.md`) | `[ ]` Belum mulai |
 

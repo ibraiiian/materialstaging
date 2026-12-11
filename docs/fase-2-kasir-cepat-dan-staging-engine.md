@@ -97,11 +97,11 @@ Daftarkan route di `routes/web.go` dengan `model.FromRoute`:
 
 ## Definition of Done (DoD) Fase 2
 
-- [ ] Halaman Kasir Cepat (`/`) berfungsi end-to-end dengan 1 barang per submit dan autocomplete dari `staging_items`.
-- [ ] Validasi input memakai `go.laravel.com/validation` + `r.Validate[T]()`.
-- [ ] Penyimpanan transaksi & upsert staging berjalan atomik dalam 1 database transaction tanpa duplikasi kunci ternormalisasi.
-- [ ] Item `synced` yang dijual dengan harga berbeda otomatis kembali menjadi `pending`.
-- [ ] Edit dan void transaksi bekerja akurat dan menyinkronkan ulang omzet serta `latest_price`.
-- [ ] Dashboard menampilkan omzet Hari Ini, Minggu Ini, dan Bulan Ini dalam zona waktu `Asia/Jakarta` (WIB).
-- [ ] Seluruh unit & feature tests `go test` Fase 2 lulus.
+- [x] Halaman Kasir Cepat (`/`) berfungsi end-to-end dengan 1 barang per submit dan autocomplete dari `staging_items`.
+- [x] Validasi input memakai `go.laravel.com/validation` + `r.Validate[T]()`.
+- [x] Penyimpanan transaksi & upsert staging berjalan atomik dalam 1 database transaction tanpa duplikasi kunci ternormalisasi.
+- [x] Item `synced` yang dijual dengan harga berbeda otomatis kembali menjadi `pending`.
+- [x] Edit dan void transaksi bekerja akurat dan menyinkronkan ulang omzet serta `latest_price`.
+- [x] Dashboard menampilkan omzet Hari Ini, Minggu Ini, dan Bulan Ini dalam zona waktu `Asia/Jakarta` (WIB).
+- [x] Seluruh unit & feature tests `go test` Fase 2 lulus.
 
