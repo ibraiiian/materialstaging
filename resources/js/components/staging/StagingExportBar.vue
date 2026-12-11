@@ -49,13 +49,12 @@ function onAllExportSubmit() {
                 <p class="mt-1 text-xs text-zinc-500">Terdeduplikasi nama, ukuran &amp; satuan</p>
             </div>
 
-            <div class="rounded-3xl bg-brand-dark text-white p-5 shadow-xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-28 h-28 bg-white opacity-5 rounded-full blur-2xl -mr-6 -mt-6"></div>
-                <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400 flex items-center gap-2">
-                    <i class="ph-fill ph-clock-countdown text-brand-orange text-base"></i> Siap Ekspor (Pending)
+            <div class="rounded-2xl bg-white border border-amber-200 p-5 shadow-2xs">
+                <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 flex items-center gap-2">
+                    <i class="ph-fill ph-clock-countdown text-amber-500 text-base"></i> Siap Ekspor (Pending)
                 </p>
-                <p class="mt-2.5 text-3xl font-bold tabular-nums">{{ stats.pending_count }} item</p>
-                <p class="mt-1 text-xs text-zinc-400">Barang baru atau perubahan harga</p>
+                <p class="mt-2.5 text-3xl font-bold text-slate-900 tabular-nums">{{ stats.pending_count }} item</p>
+                <p class="mt-1 text-xs text-slate-500">Barang baru atau perubahan harga</p>
             </div>
 
             <div class="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
@@ -87,7 +86,7 @@ function onAllExportSubmit() {
                     <button
                         type="submit"
                         :disabled="stats.pending_count === 0 || exportingPending"
-                        class="rounded-2xl bg-brand-dark px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 inline-flex items-center gap-2 shadow-md cursor-pointer transition-colors"
+                        class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 inline-flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
                     >
                         <i class="ph ph-download-simple text-base"></i>
                         <span>

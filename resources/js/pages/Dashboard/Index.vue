@@ -60,22 +60,24 @@ function onExportSubmit() {
 </script>
 
 <template>
-    <Head title="Dashboard — Sistem Staging Toko Bangunan" />
+    <Head title="Dashboard — Toko Makmur Material POS" />
 
     <AppLayout active-nav="dashboard" :pending-count="summary.pending_stage_count">
-        <!-- Page Header -->
+        <!-- Header -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Dashboard Overview</h2>
-                <p class="text-sm text-zinc-500 mt-0.5">
-                    Ringkasan omzet real-time (WIB) dan status sinkronisasi data staging.
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    Ringkasan Toko Bangunan
+                </h1>
+                <p class="text-sm text-slate-500 mt-0.5">
+                    Pantau omzet penjualan harian, kategori material terlaris, dan antrean ekspor staging.
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
                 <Link
                     href="/kasir"
-                    class="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-zinc-800 shadow-xs transition-colors"
+                    class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 shadow-xs transition-colors"
                 >
                     <i class="ph ph-cash-register text-base"></i>
                     <span>Buka Kasir Cepat</span>
@@ -87,7 +89,7 @@ function onExportSubmit() {
                     <button
                         type="submit"
                         :disabled="summary.pending_stage_count === 0"
-                        class="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs sm:text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 shadow-2xs cursor-pointer transition-colors"
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer transition-colors"
                     >
                         <i class="ph ph-download-simple text-base"></i>
                         <span>Export CSV ({{ summary.pending_stage_count }})</span>
@@ -96,82 +98,82 @@ function onExportSubmit() {
             </div>
         </div>
 
-        <!-- 4 KPI Cards (Shadcn Card Grid) -->
+        <!-- 4 Clean Shadcn KPI Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-xl border border-zinc-200 bg-zinc-950 text-white p-5 shadow-sm">
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-400">Pendapatan Hari Ini</span>
-                    <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-emerald-400">
+                    <span class="text-xs font-medium text-slate-500">Omzet Hari Ini (WIB)</span>
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
                         <i class="ph-fill ph-wallet text-base"></i>
                     </span>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight tabular-nums">
+                <p class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">
                     {{ formatRupiah(summary.today_total) }}
                 </p>
-                <p class="mt-1 text-xs text-zinc-400">{{ summary.today_count }} transaksi hari ini (WIB)</p>
+                <p class="mt-1 text-xs text-slate-500">{{ summary.today_count }} transaksi hari ini</p>
             </div>
 
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs">
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-500">Omzet Minggu Ini</span>
-                    <span class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                    <span class="text-xs font-medium text-slate-500">Omzet Minggu Ini</span>
+                    <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
                         <i class="ph ph-calendar-blank text-base"></i>
                     </span>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-zinc-950 tabular-nums">
+                <p class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">
                     {{ formatRupiah(summary.week_total) }}
                 </p>
-                <p class="mt-1 text-xs text-zinc-500">Senin 00:00 WIB s.d. sekarang</p>
+                <p class="mt-1 text-xs text-slate-500">Mulai Senin 00:00 WIB</p>
             </div>
 
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs">
+            <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-500">Omzet Bulan Ini</span>
-                    <span class="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center text-zinc-700">
+                    <span class="text-xs font-medium text-slate-500">Omzet Bulan Ini</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <i class="ph ph-chart-line-up text-base"></i>
                     </span>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-zinc-950 tabular-nums">
+                <p class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">
                     {{ formatRupiah(summary.month_total) }}
                 </p>
-                <p class="mt-1 text-xs text-zinc-500">Akumulasi sejak tanggal 1</p>
+                <p class="mt-1 text-xs text-slate-500">Akumulasi sejak tanggal 1</p>
             </div>
 
             <Link
                 href="/staging"
-                class="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs hover:border-zinc-300 transition-colors block"
+                class="rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300 transition-colors block"
             >
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-zinc-500">Master Staging</span>
-                    <span class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                    <span class="text-xs font-medium text-slate-500">Data Staging</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
                         <i class="ph-fill ph-database text-base"></i>
                     </span>
                 </div>
-                <p class="mt-3 text-2xl font-bold tracking-tight text-zinc-950 tabular-nums">
-                    {{ stagingOverview.pending_count }} pending
+                <p class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">
+                    {{ stagingOverview.pending_count }} Pending
                 </p>
-                <p class="mt-1 text-xs text-zinc-500">
-                    {{ stagingOverview.synced_count }} synced &middot; {{ stagingOverview.total_count }} total item
+                <p class="mt-1 text-xs text-slate-500">
+                    {{ stagingOverview.synced_count }} synced &middot; {{ stagingOverview.total_count }} total katalog
                 </p>
             </Link>
         </section>
 
-        <!-- Analytics Grid: 7-Day Trend + Category Composition -->
+        <!-- Analytics Row -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- 7-Day Bar Chart -->
-            <div class="lg:col-span-2 rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs flex flex-col">
-                <div class="flex items-start justify-between gap-4 mb-6">
+            <!-- 7-Day Revenue Bar Chart -->
+            <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5 flex flex-col">
+                <div class="flex items-start justify-between gap-4 mb-5">
                     <div>
-                        <h3 class="text-sm font-semibold text-zinc-950">Tren Omzet 7 Hari Terakhir</h3>
-                        <p class="text-xs text-zinc-500 mt-0.5">Rekap harian zona waktu Asia/Jakarta</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Tren Omzet 7 Hari Terakhir</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Rekap penjualan harian zona waktu WIB</p>
                     </div>
                     <div v-if="hoveredDay" class="text-right">
-                        <p class="text-xs font-semibold text-zinc-950 tabular-nums">{{ formatRupiah(hoveredDay.total) }}</p>
-                        <p class="text-[11px] text-zinc-500">{{ hoveredDay.label }} &middot; {{ hoveredDay.count }} tx</p>
+                        <p class="text-xs font-bold text-blue-600 tabular-nums">{{ formatRupiah(hoveredDay.total) }}</p>
+                        <p class="text-[11px] text-slate-500">{{ hoveredDay.label }} &middot; {{ hoveredDay.count }} transaksi</p>
                     </div>
                 </div>
 
-                <div class="flex-1 flex items-end gap-2 sm:gap-3 h-48 pt-4 border-b border-zinc-100 pb-2">
+                <div class="flex-1 flex items-end gap-2 sm:gap-3 h-48 pt-4 border-b border-slate-100 pb-2">
                     <div
                         v-for="day in dailyTrend"
                         :key="day.date"
@@ -180,17 +182,17 @@ function onExportSubmit() {
                         @mouseleave="hoveredDay = null"
                     >
                         <span
-                            class="text-[10px] font-medium text-zinc-500 mb-1.5 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums hidden sm:block"
+                            class="text-[10px] font-semibold text-slate-500 mb-1.5 opacity-0 group-hover:opacity-100 transition-opacity tabular-nums hidden sm:block"
                         >
                             {{ day.total > 0 ? formatCompactRupiah(day.total) : '0' }}
                         </span>
-                        <div class="w-full max-w-[44px] flex-1 flex items-end">
+                        <div class="w-full max-w-[42px] flex-1 flex items-end">
                             <div
-                                class="w-full rounded-t-md transition-all duration-300"
+                                class="w-full rounded-t-md transition-all duration-200"
                                 :class="
                                     day.total > 0
-                                        ? 'bg-zinc-900 group-hover:bg-emerald-500'
-                                        : 'bg-zinc-100'
+                                        ? 'bg-blue-600 group-hover:bg-blue-500'
+                                        : 'bg-slate-100'
                                 "
                                 :style="{
                                     height: day.total > 0 ? `${Math.max((day.total / maxDailyTotal) * 100, 8)}%` : '6%',
@@ -202,34 +204,40 @@ function onExportSubmit() {
 
                 <div class="flex items-center gap-2 sm:gap-3 pt-2">
                     <div v-for="day in dailyTrend" :key="day.date + '-lbl'" class="flex-1 text-center">
-                        <span class="text-[10px] font-medium text-zinc-500">{{ day.label }}</span>
+                        <span class="text-[10px] font-medium text-slate-500">{{ day.label }}</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Category Breakdown -->
-            <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-2xs flex flex-col">
+            <!-- Material Category Breakdown -->
+            <div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col">
                 <div class="mb-4">
-                    <h3 class="text-sm font-semibold text-zinc-950">Komposisi Kategori Bulan Ini</h3>
-                    <p class="text-xs text-zinc-500 mt-0.5">Kontribusi omzet per kategori barang</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Penjualan per Kategori Material</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Kontribusi omzet bulan berjalan</p>
                 </div>
 
-                <div v-if="categoryBreakdown.length === 0" class="flex-1 flex flex-col items-center justify-center py-8 text-center">
-                    <i class="ph ph-chart-pie-slice text-3xl text-zinc-300 mb-2"></i>
-                    <p class="text-xs text-zinc-500">Belum ada transaksi bulan ini.</p>
+                <div
+                    v-if="categoryBreakdown.length === 0"
+                    class="flex-1 flex flex-col items-center justify-center py-8 text-center"
+                >
+                    <i class="ph ph-chart-pie-slice text-3xl text-slate-300 mb-2"></i>
+                    <p class="text-xs text-slate-500">Belum ada transaksi bulan ini.</p>
                 </div>
 
                 <div v-else class="space-y-3.5 flex-1">
                     <div v-for="cat in categoryBreakdown.slice(0, 5)" :key="cat.category" class="space-y-1.5">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-medium text-zinc-800 truncate pr-2">{{ cat.category }}</span>
-                            <span class="font-semibold text-zinc-950 tabular-nums shrink-0">
+                            <span class="font-medium text-slate-700 truncate pr-2 flex items-center gap-1.5">
+                                <i class="text-sm" :class="getCategoryVisual(cat.category).icon"></i>
+                                <span>{{ cat.category }}</span>
+                            </span>
+                            <span class="font-semibold text-slate-900 tabular-nums shrink-0">
                                 {{ formatCompactRupiah(cat.total) }}
                             </span>
                         </div>
-                        <div class="h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
+                        <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                             <div
-                                class="h-full rounded-full bg-zinc-900"
+                                class="h-full rounded-full bg-blue-600"
                                 :style="{ width: `${Math.max((cat.total / categoryTotalSum) * 100, 4)}%` }"
                             ></div>
                         </div>
@@ -238,27 +246,31 @@ function onExportSubmit() {
             </div>
         </section>
 
-        <!-- Recent Transactions Preview -->
-        <section class="rounded-xl border border-zinc-200 bg-white shadow-2xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+        <!-- Recent Material Transactions -->
+        <section class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-semibold text-zinc-950">Aktivitas Transaksi Terbaru</h3>
-                    <p class="text-xs text-zinc-500">6 transaksi terakhir yang masuk ke staging</p>
+                    <h2 class="text-sm font-semibold text-slate-900">Transaksi Material Terbaru</h2>
+                    <p class="text-xs text-slate-500">6 penjualan terakhir yang tercatat</p>
                 </div>
-                <Link href="/riwayat" class="text-xs font-semibold text-zinc-900 hover:underline">
-                    Lihat Semua &rarr;
+                <Link
+                    href="/riwayat"
+                    class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-100 transition-colors"
+                >
+                    <span>Lihat Semua</span>
+                    <i class="ph ph-arrow-right text-xs"></i>
                 </Link>
             </div>
 
-            <div v-if="recentTransactions.length === 0" class="p-10 text-center text-sm text-zinc-500">
-                Belum ada transaksi tercatat. Mulai catat melalui menu <strong>Kasir Cepat</strong>.
+            <div v-if="recentTransactions.length === 0" class="p-10 text-center text-sm text-slate-500">
+                Belum ada transaksi tercatat. Buka menu <strong>Kasir Cepat</strong> untuk mulai mencatat penjualan.
             </div>
 
-            <div v-else class="divide-y divide-zinc-100">
+            <div v-else class="divide-y divide-slate-100">
                 <div
                     v-for="tx in recentTransactions"
                     :key="tx.id"
-                    class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-zinc-50/70 transition-colors"
+                    class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/80 transition-colors"
                 >
                     <div class="flex items-center gap-3 min-w-0">
                         <span
@@ -268,8 +280,8 @@ function onExportSubmit() {
                             <i class="text-lg" :class="getCategoryVisual(tx.category).icon"></i>
                         </span>
                         <div class="min-w-0">
-                            <p class="text-sm font-medium text-zinc-950 truncate">{{ tx.name }}</p>
-                            <p class="text-xs text-zinc-500 truncate">
+                            <p class="text-sm font-semibold text-slate-900 truncate">{{ tx.name }}</p>
+                            <p class="text-xs text-slate-500 truncate">
                                 {{ tx.size || 'Tanpa ukuran' }} &middot; Qty: {{ formatQty(tx.qty) }}
                                 <span v-if="tx.unit">{{ tx.unit }}</span>
                                 &middot; {{ formatTimeWIB(tx.created_at) }}
@@ -278,12 +290,13 @@ function onExportSubmit() {
                     </div>
 
                     <div class="text-right shrink-0">
-                        <p class="text-sm font-semibold text-zinc-950 tabular-nums">{{ formatRupiah(tx.subtotal) }}</p>
-                        <p class="text-[11px] text-zinc-500">{{ tx.category }}</p>
+                        <p class="text-sm font-bold text-slate-900 tabular-nums">{{ formatRupiah(tx.subtotal) }}</p>
+                        <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+                            <i class="ph-fill ph-check-circle"></i> Tersimpan
+                        </span>
                     </div>
                 </div>
             </div>
         </section>
     </AppLayout>
 </template>
-
