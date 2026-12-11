@@ -287,7 +287,7 @@ function executeVoid() {
             </div>
 
             <!-- Right: Sticky Checkout / Entry Panel -->
-            <div class="lg:col-span-4 lg:sticky lg:top-22">
+            <div class="lg:col-span-4 lg:sticky lg:top-6">
                 <FastCashierForm
                     ref="cashierFormRef"
                     :suggestions="stagingSuggestions"
