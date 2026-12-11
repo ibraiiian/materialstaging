@@ -14,12 +14,12 @@ import (
 	"app/tests"
 )
 
-func TestCashierPageRendersWithSummaryAndCategories(t *testing.T) {
+func TestDashboardAndCashierPagesRender(t *testing.T) {
 	client := tests.New(t)
 
 	client.Get("/").
 		AssertOK().
-		AssertInertia("Cashier/Index").
+		AssertInertia("Dashboard/Index").
 		AssertProp("summary", revenue.Summary{
 			TodayTotal:        0,
 			TodayCount:        0,
@@ -27,6 +27,14 @@ func TestCashierPageRendersWithSummaryAndCategories(t *testing.T) {
 			MonthTotal:        0,
 			PendingStageCount: 0,
 		})
+
+	client.Get("/kasir").
+		AssertOK().
+		AssertInertia("Cashier/Index")
+
+	client.Get("/riwayat").
+		AssertOK().
+		AssertInertia("Transactions/Index")
 }
 
 func TestCreateTransactionNormalizesAutoCategorizesAndUpsertsStaging(t *testing.T) {
@@ -39,7 +47,7 @@ func TestCreateTransactionNormalizesAutoCategorizesAndUpsertsStaging(t *testing.
 		"qty":   {"1.5"},
 		"price": {"45000"},
 	}).
-		AssertRedirect("/").
+		AssertRedirect("/kasir").
 		AssertValid()
 
 	client.AssertDatabaseHas("transactions", db.Values{
@@ -72,7 +80,7 @@ func TestStagingDeduplicatesAndTransitionsSyncStatus(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"2"},
 		"price": {"95000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Mark the staging item as synced (simulating a CSV export in Phase 3).
 	staging, err := model.Query[models.StagingItem]().
@@ -94,7 +102,7 @@ func TestStagingDeduplicatesAndTransitionsSyncStatus(t *testing.T) {
 		"unit":  {"Batang"},
 		"qty":   {"1"},
 		"price": {"95000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.AssertDatabaseCount("staging_items", 1)
 	client.AssertDatabaseHas("staging_items", db.Values{
@@ -110,7 +118,7 @@ func TestStagingDeduplicatesAndTransitionsSyncStatus(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"1"},
 		"price": {"102000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.AssertDatabaseCount("staging_items", 1)
 	client.AssertDatabaseHas("staging_items", db.Values{
@@ -146,7 +154,7 @@ func TestUpdateAndDeleteTransactionResyncsStagingPrice(t *testing.T) {
 		"unit":  {"sak"},
 		"qty":   {"2"},
 		"price": {"50000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.Travel(1 * time.Minute)
 
@@ -157,7 +165,7 @@ func TestUpdateAndDeleteTransactionResyncsStagingPrice(t *testing.T) {
 		"unit":  {"sak"},
 		"qty":   {"1"},
 		"price": {"54000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	txs, err := model.Query[models.Transaction]().OrderBy("id").Get(client.Context())
 	if err != nil {
@@ -212,7 +220,7 @@ func TestRevenueSummaryUsesWIBBoundaries(t *testing.T) {
 		"name":  {"Cat Avitex"},
 		"qty":   {"1"},
 		"price": {"100000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Dec 2 2026 (earlier week in December) -> counts in MonthTotal only.
 	client.TravelTo(time.Date(2026, 12, 2, 14, 0, 0, 0, wib))
@@ -220,7 +228,7 @@ func TestRevenueSummaryUsesWIBBoundaries(t *testing.T) {
 		"name":  {"Kuas Eterna"},
 		"qty":   {"1"},
 		"price": {"20000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Dec 10 2026 23:55 WIB (Thursday night) -> counts in WeekTotal & MonthTotal, NOT TodayTotal on Dec 11.
 	client.TravelTo(time.Date(2026, 12, 10, 23, 55, 0, 0, wib))
@@ -228,7 +236,7 @@ func TestRevenueSummaryUsesWIBBoundaries(t *testing.T) {
 		"name":  {"Paku 7cm"},
 		"qty":   {"1"},
 		"price": {"30000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Dec 11 2026 00:05 WIB (Friday just after midnight WIB) -> counts in TodayTotal, WeekTotal, MonthTotal.
 	client.TravelTo(time.Date(2026, 12, 11, 0, 5, 0, 0, wib))
@@ -236,11 +244,11 @@ func TestRevenueSummaryUsesWIBBoundaries(t *testing.T) {
 		"name":  {"Lem Fox"},
 		"qty":   {"2"},
 		"price": {"15000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.Get("/").
 		AssertOK().
-		AssertInertia("Cashier/Index").
+		AssertInertia("Dashboard/Index").
 		AssertProp("summary", revenue.Summary{
 			TodayTotal:        30000,
 			TodayCount:        1,

@@ -23,7 +23,7 @@ func TestStagingPageRendersAndFiltersByStatus(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"1"},
 		"price": {"45000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.Post("/transactions", url.Values{
 		"name":  {"Semen Tiga Roda"},
@@ -31,7 +31,7 @@ func TestStagingPageRendersAndFiltersByStatus(t *testing.T) {
 		"unit":  {"sak"},
 		"qty":   {"1"},
 		"price": {"68000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Mark Semen Tiga Roda as synced.
 	semen, err := model.Query[models.StagingItem]().
@@ -73,7 +73,7 @@ func TestUpdateStagingItemDetectsDuplicateNormalizedKey(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"1"},
 		"price": {"90000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	client.Post("/transactions", url.Values{
 		"name":  {"Besi Hollow"},
@@ -81,7 +81,7 @@ func TestUpdateStagingItemDetectsDuplicateNormalizedKey(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"1"},
 		"price": {"70000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	item2x4, err := model.Query[models.StagingItem]().
 		WhereEq("normalized_size", "2x4").
@@ -130,7 +130,7 @@ func TestDeleteStagingItemPreservesTransactionHistory(t *testing.T) {
 		"unit":  {"pcs"},
 		"qty":   {"2"},
 		"price": {"15000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	item, err := model.Query[models.StagingItem]().First(client.Context())
 	if err != nil {
@@ -165,7 +165,7 @@ func TestResetStatusAndExportCSVPendingAndAll(t *testing.T) {
 		"unit":  {"batang"},
 		"qty":   {"1"},
 		"price": {"45000"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/kasir")
 
 	// Export pending CSV -> marks item as synced.
 	res := client.From("/staging").

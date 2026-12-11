@@ -7,12 +7,16 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/dashboard"
 	"app/handlers/staging"
 	"app/handlers/transactions"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", transactions.Index).Name("cashier.index")
+	route.Get("/", dashboard.Index).Name("dashboard.index")
+	route.Get("/kasir", transactions.Index).Name("cashier.index")
+	route.Get("/riwayat", transactions.History).Name("transactions.history")
+
 	route.Post("/transactions", transactions.Store).Name("transactions.store")
 	route.Put("/transactions/{transaction}", transactions.Update).Name("transactions.update")
 	route.Delete("/transactions/{transaction}", transactions.Destroy).Name("transactions.destroy")
