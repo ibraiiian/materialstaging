@@ -94,10 +94,10 @@ Bangun service khusus ekspor CSV dengan spesifikasi ketat:
 
 ## Definition of Done (DoD) Fase 3
 
-- [ ] Halaman `/staging` menampilkan master barang dengan filter status, kategori, dan pencarian.
-- [ ] Edit item staging memvalidasi keunikan `(normalized_name, normalized_size, normalized_unit)` dan mencegah duplikasi.
-- [ ] Hapus item staging aman dan tidak menghilangkan riwayat omzet transaksi.
-- [ ] Ekspor CSV menghasilkan file UTF-8 BOM valid dengan header `name,size,unit,category,latest_price,updated_at` dan harga bulat.
-- [ ] Ekspor mode `pending` menandai item menjadi `synced` secara atomik; tersedia tombol **Ekspor Semua** dan **Reset Status**.
-- [ ] Seluruh unit & feature tests `go test` Fase 3 lulus.
+- [x] Halaman `/staging` menampilkan master barang dengan filter status, kategori, dan pencarian.
+- [x] Edit item staging memvalidasi keunikan `(normalized_name, normalized_size, normalized_unit)` dan mencegah duplikasi.
+- [x] Hapus item staging aman dan tidak menghilangkan riwayat omzet transaksi.
+- [x] Ekspor CSV menghasilkan file UTF-8 BOM valid dengan header `name,size,unit,category,latest_price,updated_at` dan harga bulat.
+- [x] Ekspor mode `pending` menandai item menjadi `synced` secara atomik; tersedia tombol **Ekspor Semua** dan **Reset Status**.
+- [x] Seluruh unit & feature tests `go test` Fase 3 lulus.
 
