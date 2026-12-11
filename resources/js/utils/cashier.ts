@@ -97,7 +97,7 @@ export function getCategoryVisual(category: string): { icon: string; colorClass:
         case 'Paku, Baut & Mur':
             return { icon: 'ph-fill ph-hammer', colorClass: 'bg-zinc-200 text-zinc-700' };
         case 'Kelistrikan':
-            return { icon: 'ph-fill ph-lightning', colorClass: 'bg-amber-100 text-amber-600' };
+            return { icon: 'ph-fill ph-plug', colorClass: 'bg-amber-100 text-amber-600' };
         case 'Kayu & Triplek':
             return { icon: 'ph-fill ph-stack', colorClass: 'bg-amber-900/10 text-amber-800' };
         case 'Alat Pertukangan':

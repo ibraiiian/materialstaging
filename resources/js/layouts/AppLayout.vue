@@ -124,7 +124,7 @@ function handleFabClick() {
                             <span class="flex items-center gap-2.5">
                                 <i
                                     class="text-base"
-                                    :class="activeNav === 'cashier' ? 'ph-fill ph-lightning' : 'ph ph-lightning'"
+                                    :class="activeNav === 'cashier' ? 'ph-fill ph-cash-register' : 'ph ph-cash-register'"
                                 ></i>
                                 <span>Kasir Cepat</span>
                             </span>
@@ -269,7 +269,7 @@ function handleFabClick() {
                     class="flex flex-col items-center gap-0.5 px-2 py-1 transition"
                     :class="activeNav === 'cashier' ? 'text-white' : 'text-zinc-400 hover:text-white'"
                 >
-                    <i class="text-xl" :class="activeNav === 'cashier' ? 'ph-fill ph-lightning' : 'ph ph-lightning'"></i>
+                    <i class="text-xl" :class="activeNav === 'cashier' ? 'ph-fill ph-cash-register' : 'ph ph-cash-register'"></i>
                     <span class="text-[10px] font-medium">Kasir</span>
                 </Link>
 

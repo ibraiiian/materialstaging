@@ -77,7 +77,7 @@ function onExportSubmit() {
                     href="/kasir"
                     class="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-zinc-800 shadow-xs transition-colors"
                 >
-                    <i class="ph-fill ph-lightning text-amber-400"></i>
+                    <i class="ph ph-cash-register text-base"></i>
                     <span>Buka Kasir Cepat</span>
                 </Link>
 
@@ -286,3 +286,4 @@ function onExportSubmit() {
         </section>
     </AppLayout>
 </template>
+

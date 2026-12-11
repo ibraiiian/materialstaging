@@ -151,7 +151,7 @@ function submit() {
     <div class="flex flex-col">
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
-                <i class="ph-fill ph-lightning text-brand-orange"></i>
+                <i class="ph-fill ph-cash-register text-zinc-800"></i>
                 <span>Kasir Cepat</span>
             </h3>
             <span

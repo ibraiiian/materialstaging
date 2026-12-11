@@ -236,3 +236,4 @@ function confirmVoid(tx: TransactionRecord) {
         />
     </AppLayout>
 </template>
+
