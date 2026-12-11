@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import type { StagingItemRecord } from '@/utils/cashier';
 import { formatRupiah, formatTimeWIB, getCategoryVisual } from '@/utils/cashier';
 import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps<{
     items: StagingItemRecord[];
@@ -10,6 +12,9 @@ defineProps<{
 const emit = defineEmits<{
     edit: [item: StagingItemRecord];
 }>();
+
+const deletingItem = ref<StagingItemRecord | null>(null);
+const deletingBusy = ref(false);
 
 function resetToPending(item: StagingItemRecord) {
     router.post(
@@ -21,16 +26,21 @@ function resetToPending(item: StagingItemRecord) {
     );
 }
 
-function confirmDelete(item: StagingItemRecord) {
-    if (
-        !window.confirm(
-            `Hapus item staging "${item.name}"? Riwayat transaksi & omzet tetap aman tersimpan.`,
-        )
-    ) {
+function requestDelete(item: StagingItemRecord) {
+    deletingItem.value = item;
+}
+
+function executeDelete() {
+    if (!deletingItem.value || deletingBusy.value) {
         return;
     }
-    router.delete(`/staging/${item.id}`, {
+    deletingBusy.value = true;
+    router.delete(`/staging/${deletingItem.value.id}`, {
         preserveScroll: true,
+        onFinish: () => {
+            deletingBusy.value = false;
+            deletingItem.value = null;
+        },
     });
 }
 </script>
@@ -118,7 +128,7 @@ function confirmDelete(item: StagingItemRecord) {
                         <button
                             type="button"
                             class="text-xs font-semibold text-red-600 hover:text-red-800 cursor-pointer"
-                            @click="confirmDelete(item)"
+                            @click="requestDelete(item)"
                         >
                             Hapus
                         </button>
@@ -127,4 +137,18 @@ function confirmDelete(item: StagingItemRecord) {
             </tbody>
         </table>
     </div>
+
+    <ConfirmDialog
+        :open="deletingItem !== null"
+        title="Hapus Item Staging?"
+        :description="
+            deletingItem
+                ? `Item &quot;${deletingItem.name}&quot; akan dihapus dari master staging. Riwayat transaksi & omzet tetap aman tersimpan.`
+                : ''
+        "
+        confirm-label="Hapus Item"
+        :processing="deletingBusy"
+        @cancel="deletingItem = null"
+        @confirm="executeDelete"
+    />
 </template>

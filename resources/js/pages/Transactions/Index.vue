@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import EditTransactionModal from '@/components/cashier/EditTransactionModal.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { RevenueSummary, TransactionRecord } from '@/utils/cashier';
 import { formatQty, formatRupiah, formatTimeWIB, getCategoryVisual } from '@/utils/cashier';
@@ -51,12 +52,24 @@ function onSearchInput() {
     searchTimer = setTimeout(applyFilters, 250);
 }
 
-function confirmVoid(tx: TransactionRecord) {
-    if (!window.confirm(`Hapus transaksi "${tx.name}" (${formatRupiah(tx.subtotal)})?`)) {
+const deletingTx = ref<TransactionRecord | null>(null);
+const deletingBusy = ref(false);
+
+function requestVoid(tx: TransactionRecord) {
+    deletingTx.value = tx;
+}
+
+function executeVoid() {
+    if (!deletingTx.value || deletingBusy.value) {
         return;
     }
-    router.delete(`/transactions/${tx.id}`, {
+    deletingBusy.value = true;
+    router.delete(`/transactions/${deletingTx.value.id}`, {
         preserveScroll: true,
+        onFinish: () => {
+            deletingBusy.value = false;
+            deletingTx.value = null;
+        },
     });
 }
 </script>
@@ -217,7 +230,7 @@ function confirmVoid(tx: TransactionRecord) {
                                 <button
                                     type="button"
                                     class="text-xs font-medium text-red-600 hover:text-red-800 cursor-pointer"
-                                    @click="confirmVoid(tx)"
+                                    @click="requestVoid(tx)"
                                 >
                                     Hapus
                                 </button>
@@ -233,6 +246,20 @@ function confirmVoid(tx: TransactionRecord) {
             :categories="categories"
             :default-units="defaultUnits"
             @close="editingTx = null"
+        />
+
+        <ConfirmDialog
+            :open="deletingTx !== null"
+            title="Hapus Transaksi?"
+            :description="
+                deletingTx
+                    ? `Transaksi ${deletingTx.name} senilai ${formatRupiah(deletingTx.subtotal)} akan dihapus dan omzet akan dihitung ulang.`
+                    : ''
+            "
+            confirm-label="Hapus Transaksi"
+            :processing="deletingBusy"
+            @cancel="deletingTx = null"
+            @confirm="executeVoid"
         />
     </AppLayout>
 </template>

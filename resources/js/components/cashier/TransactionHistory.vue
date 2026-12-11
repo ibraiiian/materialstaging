@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import type { TransactionRecord } from '@/utils/cashier';
 import { formatQty, formatRupiah, formatTimeWIB, getCategoryVisual } from '@/utils/cashier';
 import { router } from '@inertiajs/vue3';
@@ -64,12 +65,24 @@ function showToday() {
     applyFilters();
 }
 
-function confirmVoid(tx: TransactionRecord) {
-    if (!window.confirm(`Hapus transaksi "${tx.name}" (${formatRupiah(tx.subtotal)})?`)) {
+const deletingTx = ref<TransactionRecord | null>(null);
+const deletingBusy = ref(false);
+
+function requestVoid(tx: TransactionRecord) {
+    deletingTx.value = tx;
+}
+
+function executeVoid() {
+    if (!deletingTx.value || deletingBusy.value) {
         return;
     }
-    router.delete(`/transactions/${tx.id}`, {
+    deletingBusy.value = true;
+    router.delete(`/transactions/${deletingTx.value.id}`, {
         preserveScroll: true,
+        onFinish: () => {
+            deletingBusy.value = false;
+            deletingTx.value = null;
+        },
     });
 }
 </script>
@@ -168,7 +181,7 @@ function confirmVoid(tx: TransactionRecord) {
                             class="text-zinc-400 hover:text-red-600 cursor-pointer"
                             title="Hapus transaksi"
                             aria-label="Hapus transaksi"
-                            @click="confirmVoid(tx)"
+                            @click="requestVoid(tx)"
                         >
                             <i class="ph ph-trash text-sm"></i>
                         </button>
@@ -176,5 +189,19 @@ function confirmVoid(tx: TransactionRecord) {
                 </div>
             </div>
         </div>
+
+        <ConfirmDialog
+            :open="deletingTx !== null"
+            title="Hapus Transaksi?"
+            :description="
+                deletingTx
+                    ? `Transaksi ${deletingTx.name} senilai ${formatRupiah(deletingTx.subtotal)} akan dihapus dan omzet akan dihitung ulang.`
+                    : ''
+            "
+            confirm-label="Hapus Transaksi"
+            :processing="deletingBusy"
+            @cancel="deletingTx = null"
+            @confirm="executeVoid"
+        />
     </div>
 </template>
