@@ -2,9 +2,10 @@
 import EditStagingModal from '@/components/staging/EditStagingModal.vue';
 import StagingExportBar from '@/components/staging/StagingExportBar.vue';
 import StagingTable from '@/components/staging/StagingTable.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import type { StagingItemRecord, StagingStats } from '@/utils/cashier';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
 
 const props = defineProps<{
     items: StagingItemRecord[];
@@ -14,7 +15,6 @@ const props = defineProps<{
     filters: { status: string; category: string; search: string };
 }>();
 
-const page = usePage();
 const editingItem = ref<StagingItemRecord | null>(null);
 const statusFilter = ref(props.filters.status || 'all');
 const categoryFilter = ref(props.filters.category || '');
@@ -29,16 +29,6 @@ watch(
         searchFilter.value = next.search || '';
     },
 );
-
-const toastMessage = computed(() => {
-    const flash = (page as unknown as { flash?: Record<string, unknown> }).flash;
-    return typeof flash?.toast === 'string' ? flash.toast : '';
-});
-
-const errorMessage = computed(() => {
-    const flash = (page as unknown as { flash?: Record<string, unknown> }).flash;
-    return typeof flash?.error === 'string' ? flash.error : '';
-});
 
 function applyFilters() {
     router.get(
@@ -72,107 +62,69 @@ function onSearchInput() {
 <template>
     <Head title="Master Staging — Sistem Staging Toko Bangunan" />
 
-    <div class="min-h-screen bg-stone-100 text-stone-900">
-        <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="h-8 w-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm">
-                        TB
-                    </span>
-                    <div>
-                        <h1 class="text-sm sm:text-base font-semibold text-stone-900 leading-tight">
-                            Master Staging &amp; Ekspor CSV
-                        </h1>
-                        <p class="text-[11px] text-stone-500 hidden sm:block">Toko Bangunan &middot; Zona Waktu WIB</p>
-                    </div>
+    <AppLayout active-nav="staging" :pending-count="stats.pending_count">
+        <!-- Desktop Top Bar -->
+        <div class="hidden lg:flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold text-zinc-900">Master Staging Data</h2>
+                <p class="text-zinc-500 text-sm mt-0.5">
+                    Audit, koreksi harga, deduplikasi barang, dan ekspor CSV siap sistem utama.
+                </p>
+            </div>
+        </div>
+
+        <StagingExportBar :stats="stats" />
+
+        <section class="rounded-3xl bg-white border border-zinc-200 shadow-sm overflow-hidden">
+            <div
+                class="p-4 sm:p-5 border-b border-zinc-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+            >
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                        v-for="tab in [
+                            { key: 'all', label: `Semua (${stats.total_count})` },
+                            { key: 'pending', label: `Pending (${stats.pending_count})` },
+                            { key: 'synced', label: `Synced (${stats.synced_count})` },
+                        ]"
+                        :key="tab.key"
+                        type="button"
+                        class="rounded-xl px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer"
+                        :class="
+                            statusFilter === tab.key
+                                ? 'bg-brand-dark text-white shadow-xs'
+                                : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                        "
+                        @click="selectStatus(tab.key)"
+                    >
+                        {{ tab.label }}
+                    </button>
                 </div>
 
-                <nav class="flex items-center gap-2">
-                    <Link
-                        href="/"
-                        class="rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 px-3 py-1.5 text-xs font-semibold"
+                <div class="flex flex-wrap items-center gap-2">
+                    <select
+                        v-model="categoryFilter"
+                        class="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs sm:text-sm text-zinc-800 focus:border-brand-dark focus:bg-white focus:outline-none"
+                        @change="applyFilters"
                     >
-                        Kasir Cepat
-                    </Link>
-                    <Link
-                        href="/staging"
-                        class="rounded-lg bg-stone-900 text-white px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5"
-                    >
-                        <span>Master Staging</span>
-                        <span
-                            v-if="stats.pending_count > 0"
-                            class="rounded-full bg-amber-500 text-white px-1.5 py-0.2 text-[10px] font-bold"
-                        >
-                            {{ stats.pending_count }}
-                        </span>
-                    </Link>
-                </nav>
-            </div>
-        </header>
+                        <option value="">Semua Kategori</option>
+                        <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+                    </select>
 
-        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-            <div
-                v-if="toastMessage"
-                class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 font-medium"
-            >
-                {{ toastMessage }}
-            </div>
-
-            <div
-                v-if="errorMessage"
-                class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 font-medium"
-            >
-                {{ errorMessage }}
-            </div>
-
-            <StagingExportBar :stats="stats" />
-
-            <section class="rounded-2xl bg-white border border-stone-200 shadow-xs overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-stone-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                    <div class="flex items-center gap-1.5">
-                        <button
-                            v-for="tab in [
-                                { key: 'all', label: `Semua (${stats.total_count})` },
-                                { key: 'pending', label: `Pending (${stats.pending_count})` },
-                                { key: 'synced', label: `Synced (${stats.synced_count})` },
-                            ]"
-                            :key="tab.key"
-                            type="button"
-                            class="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
-                            :class="
-                                statusFilter === tab.key
-                                    ? 'bg-stone-900 text-white'
-                                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                            "
-                            @click="selectStatus(tab.key)"
-                        >
-                            {{ tab.label }}
-                        </button>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select
-                            v-model="categoryFilter"
-                            class="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none"
-                            @change="applyFilters"
-                        >
-                            <option value="">Semua Kategori</option>
-                            <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-                        </select>
-
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
                         <input
                             v-model="searchFilter"
                             type="search"
                             placeholder="Cari nama / ukuran / satuan..."
-                            class="rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:border-amber-500 focus:outline-none"
+                            class="rounded-xl border border-zinc-200 bg-zinc-50 pl-9 pr-3 py-2 text-xs sm:text-sm focus:border-brand-dark focus:bg-white focus:outline-none"
                             @input="onSearchInput"
                         />
                     </div>
                 </div>
+            </div>
 
-                <StagingTable :items="items" @edit="editingItem = $event" />
-            </section>
-        </main>
+            <StagingTable :items="items" @edit="editingItem = $event" />
+        </section>
 
         <EditStagingModal
             :item="editingItem"
@@ -180,5 +132,5 @@ function onSearchInput() {
             :default-units="defaultUnits"
             @close="editingItem = null"
         />
-    </div>
+    </AppLayout>
 </template>

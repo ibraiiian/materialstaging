@@ -41,29 +41,41 @@ function onAllExportSubmit() {
 <template>
     <section class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="rounded-xl bg-white border border-stone-200 p-4 shadow-xs">
-                <p class="text-xs font-medium uppercase tracking-wide text-stone-500">Total Master Staging</p>
-                <p class="mt-2 text-2xl font-bold text-stone-900 tabular-nums">{{ stats.total_count }} item</p>
-                <p class="mt-1 text-xs text-stone-500">Terdeduplikasi nama, ukuran &amp; satuan</p>
+            <div class="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 flex items-center gap-2">
+                    <i class="ph-fill ph-database text-zinc-700 text-base"></i> Total Master Staging
+                </p>
+                <p class="mt-2.5 text-3xl font-bold text-zinc-900 tabular-nums">{{ stats.total_count }} item</p>
+                <p class="mt-1 text-xs text-zinc-500">Terdeduplikasi nama, ukuran &amp; satuan</p>
             </div>
 
-            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 shadow-xs">
-                <p class="text-xs font-medium uppercase tracking-wide text-amber-800">Siap Ekspor (Pending)</p>
-                <p class="mt-2 text-2xl font-bold text-amber-900 tabular-nums">{{ stats.pending_count }} item</p>
-                <p class="mt-1 text-xs text-amber-700">Barang baru atau harga berubah</p>
+            <div class="rounded-3xl bg-brand-dark text-white p-5 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-white opacity-5 rounded-full blur-2xl -mr-6 -mt-6"></div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400 flex items-center gap-2">
+                    <i class="ph-fill ph-clock-countdown text-brand-orange text-base"></i> Siap Ekspor (Pending)
+                </p>
+                <p class="mt-2.5 text-3xl font-bold tabular-nums">{{ stats.pending_count }} item</p>
+                <p class="mt-1 text-xs text-zinc-400">Barang baru atau perubahan harga</p>
             </div>
 
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 shadow-xs">
-                <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">Sudah Sinkron (Synced)</p>
-                <p class="mt-2 text-2xl font-bold text-emerald-900 tabular-nums">{{ stats.synced_count }} item</p>
-                <p class="mt-1 text-xs text-emerald-700">Sudah pernah diekspor ke CSV</p>
+            <div class="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 flex items-center gap-2">
+                    <i class="ph-fill ph-check-circle text-brand-green text-base"></i> Sudah Sinkron (Synced)
+                </p>
+                <p class="mt-2.5 text-3xl font-bold text-zinc-900 tabular-nums">{{ stats.synced_count }} item</p>
+                <p class="mt-1 text-xs text-zinc-500">Sudah pernah diekspor ke CSV</p>
             </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-stone-200 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+            class="rounded-3xl bg-white border border-zinc-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        >
             <div>
-                <h2 class="text-base font-semibold text-stone-900">Ekspor CSV ke Sistem Utama</h2>
-                <p class="text-xs text-stone-500">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                    <i class="ph-fill ph-file-csv text-brand-green text-xl"></i>
+                    <span>Ekspor CSV ke Sistem Utama</span>
+                </h3>
+                <p class="text-xs text-zinc-500 mt-0.5">
                     Format UTF-8 BOM (kompatibel Excel), delimiter koma, harga bulat. Item pending otomatis ditandai synced.
                 </p>
             </div>
@@ -75,13 +87,16 @@ function onAllExportSubmit() {
                     <button
                         type="submit"
                         :disabled="stats.pending_count === 0 || exportingPending"
-                        class="rounded-lg bg-stone-900 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-40 cursor-pointer transition-colors"
+                        class="rounded-2xl bg-brand-dark px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-40 inline-flex items-center gap-2 shadow-md cursor-pointer transition-colors"
                     >
-                        {{
-                            exportingPending
-                                ? 'Menyiapkan CSV...'
-                                : `Ekspor Pending ke CSV (${stats.pending_count})`
-                        }}
+                        <i class="ph ph-download-simple text-base"></i>
+                        <span>
+                            {{
+                                exportingPending
+                                    ? 'Menyiapkan CSV...'
+                                    : `Ekspor Pending ke CSV (${stats.pending_count})`
+                            }}
+                        </span>
                     </button>
                 </form>
 
@@ -91,9 +106,10 @@ function onAllExportSubmit() {
                     <button
                         type="submit"
                         :disabled="stats.total_count === 0"
-                        class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-40 cursor-pointer transition-colors"
+                        class="rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 inline-flex items-center gap-2 cursor-pointer transition-colors"
                     >
-                        Ekspor Semua (Backup)
+                        <i class="ph ph-archive-box text-base"></i>
+                        <span>Ekspor Semua (Backup)</span>
                     </button>
                 </form>
             </div>

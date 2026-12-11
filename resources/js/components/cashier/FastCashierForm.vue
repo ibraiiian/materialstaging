@@ -2,7 +2,7 @@
 import type { StagingSuggestion } from '@/utils/cashier';
 import { detectCategory, formatRupiah } from '@/utils/cashier';
 import { useForm } from '@inertiajs/vue3';
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{
     suggestions: StagingSuggestion[];
@@ -47,8 +47,27 @@ const liveSubtotal = computed(() => {
     return Math.round(qty * price);
 });
 
+function focusNameInput() {
+    nameInputRef.value?.focus();
+    nameInputRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+defineExpose({ focusNameInput });
+
+function handleGlobalShortcut(e: KeyboardEvent) {
+    if (e.key === 'F2') {
+        e.preventDefault();
+        focusNameInput();
+    }
+}
+
 onMounted(() => {
     nameInputRef.value?.focus();
+    window.addEventListener('keydown', handleGlobalShortcut);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleGlobalShortcut);
 });
 
 function onNameInput() {
@@ -105,6 +124,9 @@ function onCategoryChange() {
 }
 
 function submit() {
+    if (form.processing) {
+        return;
+    }
     form.transform((data) => ({
         ...data,
         qty: Number(data.qty),
@@ -126,92 +148,95 @@ function submit() {
 </script>
 
 <template>
-    <section class="rounded-2xl bg-white border border-stone-200 p-5 sm:p-6 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-                <h2 class="text-lg font-semibold text-stone-900">Input Transaksi Cepat</h2>
-                <p class="text-xs text-stone-500">
-                    1 barang per submit &middot; Ketik nama barang untuk autocomplete harga &amp; ukuran terakhir.
-                </p>
-            </div>
-            <div class="rounded-lg bg-stone-100 px-3 py-1.5 text-right">
-                <span class="text-[11px] uppercase tracking-wide text-stone-500 block">Subtotal</span>
-                <span class="text-lg font-bold text-stone-900 tabular-nums">{{ formatRupiah(liveSubtotal) }}</span>
-            </div>
+    <div class="flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-zinc-900 flex items-center gap-2">
+                <i class="ph-fill ph-lightning text-brand-orange"></i>
+                <span>Kasir Cepat</span>
+            </h3>
+            <span
+                class="text-[10px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-md uppercase tracking-wider"
+            >
+                Staging Aktif &middot; F2 Fokus
+            </span>
         </div>
 
-        <form class="space-y-4" @submit.prevent="submit">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <!-- Nama Barang + Autocomplete -->
-                <div class="md:col-span-5 relative">
-                    <label for="tx-name" class="block text-xs font-medium text-stone-700 mb-1">
-                        Nama Barang <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                        id="tx-name"
-                        ref="nameInputRef"
-                        v-model="form.name"
-                        type="text"
-                        autocomplete="off"
-                        placeholder="mis. Pipa PVC Rucika AW"
-                        class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
-                        @input="onNameInput"
-                        @focus="showSuggestions = true"
-                        @blur="closeSuggestionsDelayed"
-                        @keydown="onNameKeydown"
-                    />
-                    <p v-if="form.errors.name" class="mt-1 text-xs text-red-600">{{ form.errors.name }}</p>
-
-                    <div
-                        v-if="showSuggestions && filteredSuggestions.length > 0"
-                        class="absolute z-20 mt-1 w-full rounded-xl border border-stone-200 bg-white shadow-lg max-h-64 overflow-y-auto"
-                    >
-                        <button
-                            v-for="(item, idx) in filteredSuggestions"
-                            :key="item.id"
-                            type="button"
-                            class="w-full text-left px-3 py-2 text-sm flex items-center justify-between gap-2 border-b border-stone-100 last:border-b-0 hover:bg-amber-50"
-                            :class="{ 'bg-amber-50': idx === activeIndex }"
-                            @mousedown.prevent="selectSuggestion(item)"
-                        >
-                            <div class="min-w-0">
-                                <p class="font-medium text-stone-900 truncate">{{ item.name }}</p>
-                                <p class="text-xs text-stone-500 truncate">
-                                    {{ item.size || 'Tanpa ukuran' }}
-                                    <span v-if="item.unit">&middot; {{ item.unit }}</span>
-                                    &middot; {{ item.category }}
-                                </p>
-                            </div>
-                            <span class="text-xs font-semibold text-amber-800 shrink-0 tabular-nums">
-                                {{ formatRupiah(item.latest_price) }}
-                            </span>
-                        </button>
-                    </div>
+        <form
+            class="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200 flex flex-col gap-4"
+            @submit.prevent="submit"
+        >
+            <!-- Nama Barang + Autocomplete -->
+            <div class="relative group">
+                <div
+                    class="absolute inset-y-0 left-4 flex items-center pointer-events-none transition-colors group-focus-within:text-brand-dark text-zinc-400"
+                >
+                    <i class="ph ph-package text-xl"></i>
                 </div>
+                <input
+                    id="tx-name"
+                    ref="nameInputRef"
+                    v-model="form.name"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Nama barang (cth: Cat Avian, Pipa PVC Rucika)"
+                    class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-12 pr-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
+                    @input="onNameInput"
+                    @focus="showSuggestions = true"
+                    @blur="closeSuggestionsDelayed"
+                    @keydown="onNameKeydown"
+                />
+                <p v-if="form.errors.name" class="mt-1.5 text-xs text-red-600 font-medium px-1">
+                    {{ form.errors.name }}
+                </p>
 
-                <!-- Ukuran -->
-                <div class="md:col-span-2">
-                    <label for="tx-size" class="block text-xs font-medium text-stone-700 mb-1">Ukuran</label>
+                <div
+                    v-if="showSuggestions && filteredSuggestions.length > 0"
+                    class="absolute z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white shadow-xl max-h-64 overflow-y-auto"
+                >
+                    <button
+                        v-for="(item, idx) in filteredSuggestions"
+                        :key="item.id"
+                        type="button"
+                        class="w-full text-left px-4 py-2.5 text-sm flex items-center justify-between gap-2 border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50 cursor-pointer"
+                        :class="{ 'bg-zinc-100': idx === activeIndex }"
+                        @mousedown.prevent="selectSuggestion(item)"
+                    >
+                        <div class="min-w-0">
+                            <p class="font-semibold text-zinc-900 truncate">{{ item.name }}</p>
+                            <p class="text-xs text-zinc-500 truncate">
+                                {{ item.size || 'Tanpa ukuran' }}
+                                <span v-if="item.unit">&middot; {{ item.unit }}</span>
+                                &middot; {{ item.category }}
+                            </p>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-700 shrink-0 tabular-nums">
+                            {{ formatRupiah(item.latest_price) }}
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ukuran + Satuan + Qty -->
+            <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-5 sm:col-span-5">
                     <input
                         id="tx-size"
                         v-model="form.size"
                         type="text"
-                        placeholder='mis. 4x4, 3/4"'
-                        class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                        placeholder='Ukuran (4x4, 3/4")'
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
                     />
                     <p v-if="form.errors.size" class="mt-1 text-xs text-red-600">{{ form.errors.size }}</p>
                 </div>
 
-                <!-- Satuan -->
-                <div class="md:col-span-2">
-                    <label for="tx-unit" class="block text-xs font-medium text-stone-700 mb-1">Satuan</label>
+                <div class="col-span-4 sm:col-span-4">
                     <input
                         id="tx-unit"
                         v-model="form.unit"
                         type="text"
                         list="unit-options"
-                        placeholder="pcs / batang / kg"
-                        class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                        placeholder="Satuan (batang)"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
                     />
                     <datalist id="unit-options">
                         <option v-for="u in defaultUnits" :key="u" :value="u" />
@@ -219,13 +244,65 @@ function submit() {
                     <p v-if="form.errors.unit" class="mt-1 text-xs text-red-600">{{ form.errors.unit }}</p>
                 </div>
 
-                <!-- Kategori -->
-                <div class="md:col-span-3">
-                    <label for="tx-category" class="block text-xs font-medium text-stone-700 mb-1">Kategori</label>
+                <div class="col-span-3 sm:col-span-3">
+                    <input
+                        id="tx-qty"
+                        ref="qtyInputRef"
+                        v-model="form.qty"
+                        type="number"
+                        step="any"
+                        min="0.001"
+                        placeholder="Qty"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-3 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 text-center tabular-nums font-medium"
+                    />
+                    <p v-if="form.errors.qty" class="mt-1 text-xs text-red-600">{{ form.errors.qty }}</p>
+                </div>
+            </div>
+
+            <!-- Quick pick satuan -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-zinc-400 font-medium mr-1">Satuan:</span>
+                <button
+                    v-for="u in defaultUnits.slice(0, 8)"
+                    :key="u"
+                    type="button"
+                    class="rounded-lg border px-2 py-0.5 text-[11px] transition-colors cursor-pointer"
+                    :class="
+                        form.unit === u
+                            ? 'border-brand-dark bg-brand-dark text-white font-semibold'
+                            : 'border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100'
+                    "
+                    @click="form.unit = form.unit === u ? '' : u"
+                >
+                    {{ u }}
+                </button>
+            </div>
+
+            <!-- Harga Jual + Kategori -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                        <span class="text-zinc-500 font-bold text-sm transition-colors group-focus-within:text-brand-dark">
+                            Rp
+                        </span>
+                    </div>
+                    <input
+                        id="tx-price"
+                        v-model="form.price"
+                        type="number"
+                        step="1"
+                        min="1"
+                        placeholder="Harga Jual Satuan"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-11 pr-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 font-medium tabular-nums"
+                    />
+                    <p v-if="form.errors.price" class="mt-1 text-xs text-red-600">{{ form.errors.price }}</p>
+                </div>
+
+                <div>
                     <select
                         id="tx-category"
                         v-model="form.category"
-                        class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition font-medium"
                         @change="onCategoryChange"
                     >
                         <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
@@ -234,73 +311,20 @@ function submit() {
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-                <!-- Qty -->
-                <div class="sm:col-span-3">
-                    <label for="tx-qty" class="block text-xs font-medium text-stone-700 mb-1">
-                        Qty <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                        id="tx-qty"
-                        ref="qtyInputRef"
-                        v-model="form.qty"
-                        type="number"
-                        step="any"
-                        min="0.001"
-                        placeholder="1"
-                        class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
-                    />
-                    <p v-if="form.errors.qty" class="mt-1 text-xs text-red-600">{{ form.errors.qty }}</p>
-                </div>
-
-                <!-- Harga Jual -->
-                <div class="sm:col-span-5">
-                    <label for="tx-price" class="block text-xs font-medium text-stone-700 mb-1">
-                        Harga Jual (Rp) <span class="text-red-600">*</span>
-                    </label>
-                    <input
-                        id="tx-price"
-                        v-model="form.price"
-                        type="number"
-                        step="1"
-                        min="1"
-                        placeholder="mis. 45000"
-                        class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm tabular-nums focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200"
-                    />
-                    <p v-if="form.errors.price" class="mt-1 text-xs text-red-600">{{ form.errors.price }}</p>
-                </div>
-
-                <!-- Submit -->
-                <div class="sm:col-span-4">
-                    <button
-                        type="submit"
-                        :disabled="form.processing"
-                        class="w-full rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-800 disabled:opacity-50 transition-colors cursor-pointer"
-                    >
-                        {{ form.processing ? 'Menyimpan...' : 'Catat Transaksi' }}
-                    </button>
-                </div>
+            <!-- Live Subtotal Bar -->
+            <div class="flex items-center justify-between rounded-2xl bg-zinc-50 border border-zinc-200 px-4 py-2.5">
+                <span class="text-xs font-medium text-zinc-500">Estimasi Subtotal</span>
+                <span class="text-base font-bold text-zinc-900 tabular-nums">{{ formatRupiah(liveSubtotal) }}</span>
             </div>
 
-            <!-- Quick pick satuan -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                <span class="text-[11px] text-stone-500 mr-1">Satuan cepat:</span>
-                <button
-                    v-for="u in defaultUnits.slice(0, 8)"
-                    :key="u"
-                    type="button"
-                    class="rounded-md border px-2 py-0.5 text-xs transition-colors cursor-pointer"
-                    :class="
-                        form.unit === u
-                            ? 'border-amber-500 bg-amber-50 text-amber-800 font-medium'
-                            : 'border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100'
-                    "
-                    @click="form.unit = form.unit === u ? '' : u"
-                >
-                    {{ u }}
-                </button>
-            </div>
+            <button
+                type="submit"
+                :disabled="form.processing"
+                class="w-full bg-brand-dark text-white font-bold rounded-2xl py-4 hover:bg-zinc-800 active:scale-[0.98] disabled:opacity-50 transition-all flex justify-center items-center gap-2 shadow-lg shadow-zinc-900/15 cursor-pointer"
+            >
+                <i class="ph-fill ph-plus-circle text-xl"></i>
+                <span>{{ form.processing ? 'Menyimpan...' : 'Catat & Masukkan Staging' }}</span>
+            </button>
         </form>
-    </section>
+    </div>
 </template>
-

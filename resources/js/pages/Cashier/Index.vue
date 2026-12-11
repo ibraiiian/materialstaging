@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import EditTransactionModal from '@/components/cashier/EditTransactionModal.vue';
 import FastCashierForm from '@/components/cashier/FastCashierForm.vue';
-import RevenueCards from '@/components/cashier/RevenueCards.vue';
 import TransactionHistory from '@/components/cashier/TransactionHistory.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import type { RevenueSummary, StagingSuggestion, TransactionRecord } from '@/utils/cashier';
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { formatCompactRupiah, formatRupiah } from '@/utils/cashier';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { defineAsyncComponent, onMounted, ref } from 'vue';
 
-defineProps<{
+const ThreeMaterialScene = defineAsyncComponent(
+    () => import('@/components/cashier/ThreeMaterialScene.vue'),
+);
+
+const props = defineProps<{
     summary: RevenueSummary;
     transactions: TransactionRecord[];
     stagingSuggestions: StagingSuggestion[];
@@ -17,66 +22,129 @@ defineProps<{
     todayWIB: string;
 }>();
 
-const page = usePage();
 const editingTx = ref<TransactionRecord | null>(null);
-const toastMessage = computed(() => {
-    const flash = (page as unknown as { flash?: Record<string, unknown> }).flash;
-    return typeof flash?.toast === 'string' ? flash.toast : '';
+const cashierFormRef = ref<InstanceType<typeof FastCashierForm> | null>(null);
+const csrfToken = ref('');
+
+onMounted(() => {
+    csrfToken.value =
+        document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || '';
 });
+
+function focusQuickInput() {
+    cashierFormRef.value?.focusNameInput();
+}
+
+function resetTodayFilter() {
+    router.get(
+        '/',
+        { date: props.todayWIB, search: '' },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
+
+function onExportSubmit() {
+    csrfToken.value =
+        document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content || csrfToken.value;
+    setTimeout(() => {
+        router.reload({ only: ['summary'] });
+    }, 800);
+}
 </script>
 
 <template>
     <Head title="Kasir Cepat — Sistem Staging Toko Bangunan" />
 
-    <div class="min-h-screen bg-stone-100 text-stone-900">
-        <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="h-8 w-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm">
-                        TB
-                    </span>
-                    <div>
-                        <h1 class="text-sm sm:text-base font-semibold text-stone-900 leading-tight">
-                            Kasir Cepat &amp; Staging Harga
-                        </h1>
-                        <p class="text-[11px] text-stone-500 hidden sm:block">Toko Bangunan &middot; Zona Waktu WIB</p>
-                    </div>
+    <AppLayout
+        active-nav="cashier"
+        :pending-count="summary.pending_stage_count"
+        @quick-add="focusQuickInput"
+    >
+        <!-- Desktop Top Bar -->
+        <div class="hidden lg:flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-bold text-zinc-900">Dashboard Overview</h2>
+                <p class="text-zinc-500 text-sm mt-0.5">
+                    Pantau omzet WIB dan staging data material bangunan secara real-time.
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    class="bg-white border border-zinc-200 text-zinc-700 py-2.5 px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 hover:bg-zinc-50 transition shadow-sm cursor-pointer"
+                    @click="resetTodayFilter"
+                >
+                    <i class="ph ph-calendar-blank text-lg"></i>
+                    <span>Hari Ini</span>
+                </button>
+
+                <form method="POST" action="/staging/export" @submit="onExportSubmit">
+                    <input type="hidden" name="_token" :value="csrfToken" />
+                    <input type="hidden" name="mode" value="pending" />
+                    <button
+                        type="submit"
+                        :disabled="summary.pending_stage_count === 0"
+                        class="bg-brand-dark text-white py-2.5 px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 hover:bg-zinc-800 disabled:opacity-40 transition shadow-md cursor-pointer"
+                    >
+                        <i class="ph ph-download-simple text-lg"></i>
+                        <span>Export CSV ({{ summary.pending_stage_count }})</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Hero Section: Omzet Card & 3D Interactive Scene -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div
+                class="lg:col-span-1 bg-brand-dark rounded-3xl p-6 lg:p-7 text-white shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[240px]"
+            >
+                <div class="absolute top-0 right-0 w-48 h-48 bg-white opacity-5 rounded-full blur-3xl -mr-10 -mt-10"></div>
+
+                <div>
+                    <p class="text-sm text-zinc-400 font-medium mb-2 flex items-center gap-2">
+                        <i class="ph-fill ph-wallet text-brand-green"></i>
+                        <span>Pendapatan Hari Ini</span>
+                    </p>
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">
+                        {{ formatRupiah(summary.today_total) }}
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-1.5">{{ summary.today_count }} transaksi tercatat (WIB)</p>
                 </div>
 
-                <nav class="flex items-center gap-2">
-                    <Link
-                        href="/"
-                        class="rounded-lg bg-stone-900 text-white px-3 py-1.5 text-xs font-semibold"
-                    >
-                        Kasir Cepat
-                    </Link>
+                <div class="mt-6 grid grid-cols-3 gap-2.5">
                     <Link
                         href="/staging"
-                        class="rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5"
+                        class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10 hover:bg-white/15 transition"
                     >
-                        <span>Master Staging</span>
-                        <span
-                            v-if="summary.pending_stage_count > 0"
-                            class="rounded-full bg-amber-500 text-white px-1.5 py-0.2 text-[10px] font-bold"
-                        >
-                            {{ summary.pending_stage_count }}
-                        </span>
+                        <p class="text-[11px] text-zinc-400 mb-0.5">Pending</p>
+                        <p class="text-xs sm:text-sm font-bold tabular-nums">{{ summary.pending_stage_count }} Item</p>
                     </Link>
-                </nav>
+
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                        <p class="text-[11px] text-zinc-400 mb-0.5">Minggu Ini</p>
+                        <p class="text-xs sm:text-sm font-bold tabular-nums">
+                            {{ formatCompactRupiah(summary.week_total) }}
+                        </p>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/10">
+                        <p class="text-[11px] text-zinc-400 mb-0.5">Bulan Ini</p>
+                        <p class="text-xs sm:text-sm font-bold tabular-nums">
+                            {{ formatCompactRupiah(summary.month_total) }}
+                        </p>
+                    </div>
+                </div>
             </div>
-        </header>
 
-        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-            <div
-                v-if="toastMessage"
-                class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 font-medium"
-            >
-                {{ toastMessage }}
+            <div class="lg:col-span-2">
+                <ThreeMaterialScene />
             </div>
+        </section>
 
-            <RevenueCards :summary="summary" />
-
+        <!-- Main Action Area -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-1">
             <FastCashierForm
+                ref="cashierFormRef"
                 :suggestions="stagingSuggestions"
                 :categories="categories"
                 :default-units="defaultUnits"
@@ -88,7 +156,7 @@ const toastMessage = computed(() => {
                 :today-w-i-b="todayWIB"
                 @edit="editingTx = $event"
             />
-        </main>
+        </section>
 
         <EditTransactionModal
             :transaction="editingTx"
@@ -96,6 +164,5 @@ const toastMessage = computed(() => {
             :default-units="defaultUnits"
             @close="editingTx = null"
         />
-    </div>
+    </AppLayout>
 </template>
-

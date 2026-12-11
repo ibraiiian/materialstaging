@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StagingItemRecord } from '@/utils/cashier';
-import { formatRupiah, formatTimeWIB } from '@/utils/cashier';
+import { formatRupiah, formatTimeWIB, getCategoryVisual } from '@/utils/cashier';
 import { router } from '@inertiajs/vue3';
 
 defineProps<{
@@ -36,60 +36,73 @@ function confirmDelete(item: StagingItemRecord) {
 </script>
 
 <template>
-    <div v-if="items.length === 0" class="p-10 text-center text-sm text-stone-500">
+    <div v-if="items.length === 0" class="p-12 text-center text-sm text-zinc-500">
+        <i class="ph ph-magnifying-glass text-3xl text-zinc-300 block mb-2"></i>
         Tidak ada item staging yang sesuai filter.
     </div>
 
     <div v-else class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-            <thead class="bg-stone-50 text-xs uppercase tracking-wide text-stone-500 border-b border-stone-200">
+            <thead class="bg-zinc-50 text-[11px] uppercase tracking-wider text-zinc-500 border-b border-zinc-200">
                 <tr>
-                    <th class="px-4 py-3 font-medium">Barang</th>
-                    <th class="px-4 py-3 font-medium">Ukuran</th>
-                    <th class="px-4 py-3 font-medium">Satuan</th>
-                    <th class="px-4 py-3 font-medium">Kategori</th>
-                    <th class="px-4 py-3 font-medium text-right">Harga Terakhir</th>
-                    <th class="px-4 py-3 font-medium">Status</th>
-                    <th class="px-4 py-3 font-medium">Update (WIB)</th>
-                    <th class="px-4 py-3 font-medium text-right">Aksi</th>
+                    <th class="px-5 py-3.5 font-semibold">Barang</th>
+                    <th class="px-4 py-3.5 font-semibold">Ukuran</th>
+                    <th class="px-4 py-3.5 font-semibold">Satuan</th>
+                    <th class="px-4 py-3.5 font-semibold">Kategori</th>
+                    <th class="px-4 py-3.5 font-semibold text-right">Harga Terakhir</th>
+                    <th class="px-4 py-3.5 font-semibold">Status</th>
+                    <th class="px-4 py-3.5 font-semibold">Update (WIB)</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
-                <tr v-for="item in items" :key="item.id" class="hover:bg-stone-50/60">
-                    <td class="px-4 py-3 font-medium text-stone-900">{{ item.name }}</td>
-                    <td class="px-4 py-3 text-stone-600">{{ item.size || '-' }}</td>
-                    <td class="px-4 py-3 text-stone-600">{{ item.unit || '-' }}</td>
-                    <td class="px-4 py-3">
+            <tbody class="divide-y divide-zinc-100">
+                <tr v-for="item in items" :key="item.id" class="hover:bg-zinc-50/70 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                                :class="getCategoryVisual(item.category).colorClass"
+                            >
+                                <i class="text-lg" :class="getCategoryVisual(item.category).icon"></i>
+                            </span>
+                            <span class="font-bold text-zinc-900">{{ item.name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5 text-zinc-600">{{ item.size || '-' }}</td>
+                    <td class="px-4 py-3.5 text-zinc-600">{{ item.unit || '-' }}</td>
+                    <td class="px-4 py-3.5">
                         <span
-                            class="inline-flex rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700"
+                            class="inline-flex rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700"
                         >
                             {{ item.category }}
                         </span>
                     </td>
-                    <td class="px-4 py-3 text-right font-semibold tabular-nums text-stone-900">
+                    <td class="px-4 py-3.5 text-right font-bold tabular-nums text-zinc-900">
                         {{ formatRupiah(item.latest_price) }}
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-4 py-3.5">
                         <span
                             v-if="item.sync_status === 'pending'"
-                            class="inline-flex rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-semibold"
+                            class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold"
                         >
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-orange"></span>
                             Pending
                         </span>
                         <span
                             v-else
-                            class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-semibold"
+                            class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-xs font-bold"
                         >
+                            <i class="ph-fill ph-check-circle"></i>
                             Synced
                         </span>
                     </td>
-                    <td class="px-4 py-3 text-xs text-stone-500 whitespace-nowrap">
+                    <td class="px-4 py-3.5 text-xs text-zinc-500 whitespace-nowrap">
                         {{ formatTimeWIB(item.updated_at) }}
                     </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
                         <button
                             type="button"
-                            class="text-xs font-medium text-amber-700 hover:text-amber-900 cursor-pointer"
+                            class="text-xs font-semibold text-zinc-700 hover:text-brand-dark cursor-pointer"
                             @click="emit('edit', item)"
                         >
                             Edit
@@ -97,14 +110,14 @@ function confirmDelete(item: StagingItemRecord) {
                         <button
                             v-if="item.sync_status === 'synced'"
                             type="button"
-                            class="text-xs font-medium text-sky-700 hover:text-sky-900 cursor-pointer"
+                            class="text-xs font-semibold text-brand-blue hover:underline cursor-pointer"
                             @click="resetToPending(item)"
                         >
                             Reset Pending
                         </button>
                         <button
                             type="button"
-                            class="text-xs font-medium text-red-600 hover:text-red-800 cursor-pointer"
+                            class="text-xs font-semibold text-red-600 hover:text-red-800 cursor-pointer"
                             @click="confirmDelete(item)"
                         >
                             Hapus
