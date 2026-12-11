@@ -167,24 +167,29 @@ function submit() {
         >
             <!-- Nama Barang + Autocomplete -->
             <div class="relative group">
-                <div
-                    class="absolute inset-y-0 left-4 flex items-center pointer-events-none transition-colors group-focus-within:text-brand-dark text-zinc-400"
-                >
-                    <i class="ph ph-package text-xl"></i>
+                <label for="tx-name" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                    Nama Barang <span class="text-red-500">*</span>
+                </label>
+                <div class="relative">
+                    <div
+                        class="absolute inset-y-0 left-4 flex items-center pointer-events-none transition-colors group-focus-within:text-brand-dark text-zinc-400"
+                    >
+                        <i class="ph ph-package text-xl"></i>
+                    </div>
+                    <input
+                        id="tx-name"
+                        ref="nameInputRef"
+                        v-model="form.name"
+                        type="text"
+                        autocomplete="off"
+                        placeholder="cth: Cat Avian, Cat Romatex, Pipa PVC Rucika"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-12 pr-4 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
+                        @input="onNameInput"
+                        @focus="showSuggestions = true"
+                        @blur="closeSuggestionsDelayed"
+                        @keydown="onNameKeydown"
+                    />
                 </div>
-                <input
-                    id="tx-name"
-                    ref="nameInputRef"
-                    v-model="form.name"
-                    type="text"
-                    autocomplete="off"
-                    placeholder="Nama barang (cth: Cat Avian, Pipa PVC Rucika)"
-                    class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-12 pr-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
-                    @input="onNameInput"
-                    @focus="showSuggestions = true"
-                    @blur="closeSuggestionsDelayed"
-                    @keydown="onNameKeydown"
-                />
                 <p v-if="form.errors.name" class="mt-1.5 text-xs text-red-600 font-medium px-1">
                     {{ form.errors.name }}
                 </p>
@@ -218,25 +223,31 @@ function submit() {
 
             <!-- Ukuran + Satuan + Qty -->
             <div class="grid grid-cols-12 gap-3">
-                <div class="col-span-5 sm:col-span-5">
+                <div class="col-span-5">
+                    <label for="tx-size" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                        Ukuran / Kemasan
+                    </label>
                     <input
                         id="tx-size"
                         v-model="form.size"
                         type="text"
-                        placeholder='Ukuran (4x4, 3/4")'
-                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
+                        placeholder='mis. 5kg, 4x4, 3/4"'
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
                     />
                     <p v-if="form.errors.size" class="mt-1 text-xs text-red-600">{{ form.errors.size }}</p>
                 </div>
 
-                <div class="col-span-4 sm:col-span-4">
+                <div class="col-span-4">
+                    <label for="tx-unit" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                        Satuan Jual
+                    </label>
                     <input
                         id="tx-unit"
                         v-model="form.unit"
                         type="text"
                         list="unit-options"
-                        placeholder="Satuan (batang)"
-                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
+                        placeholder="kaleng, pail, pcs"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400"
                     />
                     <datalist id="unit-options">
                         <option v-for="u in defaultUnits" :key="u" :value="u" />
@@ -244,7 +255,10 @@ function submit() {
                     <p v-if="form.errors.unit" class="mt-1 text-xs text-red-600">{{ form.errors.unit }}</p>
                 </div>
 
-                <div class="col-span-3 sm:col-span-3">
+                <div class="col-span-3">
+                    <label for="tx-qty" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                        Qty <span class="text-red-500">*</span>
+                    </label>
                     <input
                         id="tx-qty"
                         ref="qtyInputRef"
@@ -252,8 +266,8 @@ function submit() {
                         type="number"
                         step="any"
                         min="0.001"
-                        placeholder="Qty"
-                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-3 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 text-center tabular-nums font-medium"
+                        placeholder="1"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-3 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 text-center tabular-nums font-medium"
                     />
                     <p v-if="form.errors.qty" class="mt-1 text-xs text-red-600">{{ form.errors.qty }}</p>
                 </div>
@@ -280,29 +294,37 @@ function submit() {
 
             <!-- Harga Jual + Kategori -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="relative group">
-                    <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                        <span class="text-zinc-500 font-bold text-sm transition-colors group-focus-within:text-brand-dark">
-                            Rp
-                        </span>
+                <div>
+                    <label for="tx-price" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                        Harga Jual Satuan <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+                            <span class="text-zinc-500 font-bold text-sm transition-colors group-focus-within:text-brand-dark">
+                                Rp
+                            </span>
+                        </div>
+                        <input
+                            id="tx-price"
+                            v-model="form.price"
+                            type="number"
+                            step="1"
+                            min="1"
+                            placeholder="100000"
+                            class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-11 pr-4 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 font-medium tabular-nums"
+                        />
                     </div>
-                    <input
-                        id="tx-price"
-                        v-model="form.price"
-                        type="number"
-                        step="1"
-                        min="1"
-                        placeholder="Harga Jual Satuan"
-                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl pl-11 pr-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition placeholder-zinc-400 font-medium tabular-nums"
-                    />
                     <p v-if="form.errors.price" class="mt-1 text-xs text-red-600">{{ form.errors.price }}</p>
                 </div>
 
                 <div>
+                    <label for="tx-category" class="block text-xs font-semibold text-zinc-700 mb-1.5">
+                        Kategori (Otomatis)
+                    </label>
                     <select
                         id="tx-category"
                         v-model="form.category"
-                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3.5 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition font-medium"
+                        class="w-full bg-zinc-50 text-sm text-zinc-900 rounded-2xl px-4 py-3 border border-zinc-200 focus:outline-none focus:border-brand-dark focus:bg-white transition font-medium"
                         @change="onCategoryChange"
                     >
                         <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
