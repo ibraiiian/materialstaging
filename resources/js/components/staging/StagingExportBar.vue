@@ -86,7 +86,7 @@ function onAllExportSubmit() {
                     <button
                         type="submit"
                         :disabled="stats.pending_count === 0 || exportingPending"
-                        class="rounded-xl bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40 inline-flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
+                        class="rounded-full pill-dark-gloss px-5 py-2.5 text-xs sm:text-sm font-semibold text-white disabled:opacity-40 inline-flex items-center gap-2 cursor-pointer transition-all"
                     >
                         <i class="ph ph-download-simple text-base"></i>
                         <span>

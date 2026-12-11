@@ -92,9 +92,9 @@ function executeVoid() {
 
                 <Link
                     href="/riwayat"
-                    class="rounded-xl bg-blue-600 hover:bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors"
+                    class="rounded-full pill-dark-gloss px-4 py-1.5 text-xs font-semibold text-white transition-all"
                 >
-                    Lihat Semua
+                    Lihat Semua &rarr;
                 </Link>
             </div>
 
@@ -183,10 +183,10 @@ function executeVoid() {
                 <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                     <button
                         type="button"
-                        class="rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                        class="rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all cursor-pointer"
                         :class="
                             selectedCategory === 'all'
-                                ? 'border-blue-500 bg-blue-50 text-blue-600'
+                                ? 'pill-dark-gloss border-slate-900 text-white'
                                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                         "
                         @click="selectedCategory = 'all'"
@@ -197,10 +197,10 @@ function executeVoid() {
                         v-for="cat in categories"
                         :key="cat"
                         type="button"
-                        class="rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
+                        class="rounded-full border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all cursor-pointer"
                         :class="
                             selectedCategory === cat
-                                ? 'border-blue-500 bg-blue-50 text-blue-600 font-semibold'
+                                ? 'pill-dark-gloss border-slate-900 text-white font-semibold'
                                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                         "
                         @click="selectedCategory = cat"
@@ -226,11 +226,11 @@ function executeVoid() {
                     <div
                         v-for="item in filteredCatalog"
                         :key="item.id"
-                        class="rounded-2xl border bg-white p-3.5 shadow-2xs transition-all flex flex-col justify-between gap-3"
+                        class="rounded-2xl border bg-white p-3.5 card-elevated transition-all flex flex-col justify-between gap-3"
                         :class="
                             getItemQty(item.id) > 0
-                                ? 'border-blue-500 ring-2 ring-blue-100'
-                                : 'border-slate-200 hover:border-blue-300'
+                                ? 'border-emerald-500 ring-2 ring-emerald-100'
+                                : 'border-slate-200/80 hover:border-slate-300'
                         "
                     >
                         <div class="flex items-start gap-3 cursor-pointer" @click="selectCatalogItem(item, 1)">
@@ -270,11 +270,11 @@ function executeVoid() {
 
                             <button
                                 type="button"
-                                class="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors"
+                                class="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all"
                                 :class="
                                     getItemQty(item.id) > 0
-                                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                        : 'border border-slate-200 bg-white text-blue-600 hover:bg-blue-600 hover:text-white hover:border-blue-600'
+                                        ? 'pill-dark-gloss text-white'
+                                        : 'border border-slate-200 bg-white text-slate-800 hover:bg-slate-900 hover:text-white hover:border-slate-900'
                                 "
                                 aria-label="Pilih / Tambah"
                                 @click="selectCatalogItem(item, 1)"

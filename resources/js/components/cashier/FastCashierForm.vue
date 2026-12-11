@@ -204,15 +204,15 @@ function submit() {
 </script>
 
 <template>
-    <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
-        <div class="flex items-center justify-between mb-4">
+    <div class="rounded-2xl bg-white border border-slate-200/80 p-5 card-elevated">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
             <div>
-                <h3 class="text-base font-bold text-slate-900">Detail Transaksi</h3>
+                <h3 class="text-base font-bold text-slate-950">Detail Transaksi</h3>
                 <p class="text-xs text-slate-500">Pilih dari katalog atau ketik barang baru</p>
             </div>
             <button
                 type="button"
-                class="text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+                class="rounded-full bg-red-50 hover:bg-red-100 px-2.5 py-1 text-[11px] font-semibold text-red-600 cursor-pointer transition-colors"
                 @click="clearForm"
             >
                 Reset
@@ -410,16 +410,16 @@ function submit() {
                 </div>
                 <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
                     <span class="text-xs font-semibold text-slate-900">Total Tagihan</span>
-                    <span class="text-base font-bold text-blue-600 tabular-nums">{{ formatRupiah(liveSubtotal) }}</span>
+                    <span class="text-base font-bold text-emerald-600 tabular-nums">{{ formatRupiah(liveSubtotal) }}</span>
                 </div>
             </div>
 
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 py-3 text-sm font-semibold text-white shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                class="w-full rounded-full pill-dark-gloss disabled:opacity-50 py-3 text-sm font-semibold text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-                <i class="ph-bold ph-check-circle text-base"></i>
+                <i class="ph-bold ph-check-circle text-base text-emerald-400"></i>
                 <span>{{ form.processing ? 'Menyimpan...' : 'Catat & Simpan Staging' }}</span>
             </button>
         </form>
