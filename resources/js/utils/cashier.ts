@@ -29,6 +29,28 @@ export interface StagingSuggestion {
     latest_price: number;
 }
 
+export interface StagingItemRecord {
+    id: number;
+    name: string;
+    size: string;
+    unit: string;
+    normalized_name: string;
+    normalized_size: string;
+    normalized_unit: string;
+    category: string;
+    latest_price: number;
+    sync_status: 'pending' | 'synced';
+    last_exported_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface StagingStats {
+    total_count: number;
+    pending_count: number;
+    synced_count: number;
+}
+
 export function formatRupiah(amount: number): string {
     return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(amount));
 }
@@ -101,3 +123,4 @@ export function detectCategory(name: string): string {
     }
     return 'Lain-lain';
 }
+

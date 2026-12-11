@@ -180,3 +180,4 @@ function confirmVoid(tx: TransactionRecord) {
         </div>
     </section>
 </template>
+
