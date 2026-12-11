@@ -51,20 +51,20 @@ Buat `README.md` di root proyek berisi panduan praktis pemakaian harian:
 
 ## Checklist Acceptance Criteria Final (PRD v2.0.0)
 
-- [ ] Kasir dapat mencatat transaksi dengan cepat (1 barang per submit) memakai autocomplete dari `staging_items` maupun barang baru, termasuk qty pecahan dan satuan opsional.
-- [ ] Normalisasi ukuran/teks dan auto-kategori berjalan otomatis saat input, dan kasir tetap bisa mengubah kategori secara manual.
-- [ ] Kombinasi `(normalized_name, normalized_size, normalized_unit)` yang sama tidak menghasilkan baris ganda di `staging_items`; harga baru mengupdate `latest_price` dan mengembalikan `sync_status` menjadi `"pending"`.
-- [ ] Transaksi dapat diedit atau dihapus (void), dengan omzet dashboard dan `latest_price` staging tetap akurat.
-- [ ] Dashboard menampilkan omzet Hari Ini, Minggu Ini, dan Bulan Ini secara akurat dalam zona waktu `Asia/Jakarta` (WIB).
-- [ ] Ekspor CSV mengunduh file UTF-8 BOM yang valid untuk seluruh item `pending` lalu menandainya sebagai `synced`, serta tersedia fitur **Ekspor Semua** dan **Reset Status**.
-- [ ] Aplikasi terhubung ke PostgreSQL native (tanpa OrbStack), seluruh test `go test ./...` lulus, dan build produksi (`npm run build` & `go build`) berhasil.
+- [x] Kasir dapat mencatat transaksi dengan cepat (1 barang per submit) memakai autocomplete dari `staging_items` maupun barang baru, termasuk qty pecahan dan satuan opsional.
+- [x] Normalisasi ukuran/teks dan auto-kategori berjalan otomatis saat input, dan kasir tetap bisa mengubah kategori secara manual.
+- [x] Kombinasi `(normalized_name, normalized_size, normalized_unit)` yang sama tidak menghasilkan baris ganda di `staging_items`; harga baru mengupdate `latest_price` dan mengembalikan `sync_status` menjadi `"pending"`.
+- [x] Transaksi dapat diedit atau dihapus (void), dengan omzet dashboard dan `latest_price` staging tetap akurat.
+- [x] Dashboard menampilkan omzet Hari Ini, Minggu Ini, dan Bulan Ini secara akurat dalam zona waktu `Asia/Jakarta` (WIB).
+- [x] Ekspor CSV mengunduh file UTF-8 BOM yang valid untuk seluruh item `pending` lalu menandainya sebagai `synced`, serta tersedia fitur **Ekspor Semua** dan **Reset Status**.
+- [x] Aplikasi terhubung ke PostgreSQL native (tanpa OrbStack), seluruh test `go test ./...` lulus, dan build produksi (`npm run build` & `go build`) berhasil.
 
 ---
 
 ## Definition of Done (DoD) Fase 4
 
-- [ ] Seluruh polish UX kasir, proteksi double-submit, dan responsivitas selesai diverifikasi.
-- [ ] Uji volume data, uji batas waktu WIB, dan pembukaan CSV di spreadsheet terverifikasi rapi.
-- [ ] `go test ./...`, `npm run build`, dan `go build` lulus pada kode final.
-- [ ] `README.md` operasional proyek tersedia dan seluruh Acceptance Criteria PRD v2.0.0 tercentang.
+- [x] Seluruh polish UX kasir, proteksi double-submit, dan responsivitas selesai diverifikasi.
+- [x] Uji volume data, uji batas waktu WIB, dan pembukaan CSV di spreadsheet terverifikasi rapi.
+- [x] `go test ./...`, `npm run build`, dan `go build` lulus pada kode final.
+- [x] `README.md` operasional proyek tersedia dan seluruh Acceptance Criteria PRD v2.0.0 tercentang.
 

@@ -1,34 +1,98 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Staging Data & Kasir Cepat Toko Bangunan
 
-## About Laravel
+Aplikasi kasir cepat (*single-page application*) untuk mencatat transaksi penjualan toko bangunan secara instan, menghitung omzet real-time dalam zona waktu **WIB (`Asia/Jakarta`)**, menstandarkan nama/ukuran/satuan & kategori barang secara otomatis, mendeduplikasi master barang staging, serta mengekspor data siap impor ke format **CSV UTF-8 BOM**.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Stack Teknologi
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+- **Backend:** [Laravel Go](https://go.laravel.com) (`Go 1.27+`)
+- **Frontend:** Vue 3 + Inertia.js v3 + Tailwind CSS v4 + Three.js + Phosphor Icons
+- **Database:** PostgreSQL 17 native (tanpa OrbStack/Docker)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 1. Persiapan Database PostgreSQL (macOS Homebrew)
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+Pastikan PostgreSQL native berjalan di port `5432` (tanpa OrbStack/Docker):
 
-## Code of Conduct
+```sh
+# Install jika belum ada
+brew install postgresql@17
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Jalankan service PostgreSQL
+brew services start postgresql@17
 
-## Security Vulnerabilities
+# Buat database proyek (cukup sekali)
+createdb staging_toko_bangunan
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Salin `.env.example` menjadi `.env` (jika belum ada) dan pastikan `DATABASE_URL` serta `TZ=Asia/Jakarta` sesuai dengan user PostgreSQL lokal Anda:
 
-## License
+```env
+TZ=Asia/Jakarta
+DATABASE_URL=postgres://<username>@127.0.0.1:5432/staging_toko_bangunan?sslmode=disable
+```
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Lalu jalankan migrasi tabel:
+
+```sh
+go run . migrate
+```
+
+---
+
+## 2. Menjalankan Aplikasi
+
+### Mode Development
+```sh
+npm install
+laravel dev
+```
+Atau jika ingin menjalankan manual tanpa CLI wrapper:
+```sh
+npm run dev
+```
+Aplikasi dapat diakses melalui `http://localhost:8000` (atau port yang tertera pada terminal).
+
+### Mode Produksi (Binary Tunggal)
+```sh
+npm run build
+go build -o app .
+./app serve
+```
+
+---
+
+## 3. Pengujian & Verifikasi Kode
+
+```sh
+go test -count=1 ./...
+go vet ./...
+npm run types:check
+npm run build
+```
+
+---
+
+## 4. Backup & Restore Database Harian
+
+### Backup Harian (`pg_dump`)
+```sh
+pg_dump -h 127.0.0.1 -U <username> -Fc staging_toko_bangunan > backup-$(date +%Y%m%d).dump
+```
+
+### Restore Database (`pg_restore`)
+```sh
+createdb staging_toko_bangunan
+pg_restore -h 127.0.0.1 -U <username> -d staging_toko_bangunan backup-YYYYMMDD.dump
+```
+
+---
+
+## 5. Troubleshooting Singkat
+
+- **Gagal koneksi ke PostgreSQL (`connection refused` di port `5432`):**
+  Jalankan `brew services start postgresql@17` lalu pastikan siap dengan `pg_isready -h 127.0.0.1 -p 5432`.
+- **File CSV ekspor gagal terunduh / hilang setelah status berubah menjadi `Synced`:**
+  Buka halaman **Master Staging** (`/staging`), lalu gunakan tombol **Ekspor Semua (Backup)** untuk mengunduh ulang seluruh data staging, atau klik **Reset Pending** pada baris barang tertentu.
+- **Tampilan aset lama masih muncul:**
+  Jalankan `npm run build` lalu hard-refresh browser (`Cmd+Shift+R`).
