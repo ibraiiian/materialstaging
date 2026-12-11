@@ -55,6 +55,17 @@ export function formatRupiah(amount: number): string {
     return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(amount));
 }
 
+export function formatCompactRupiah(amount: number): string {
+    const abs = Math.abs(amount);
+    if (abs >= 1_000_000_000) {
+        return `Rp ${(amount / 1_000_000_000).toFixed(1).replace('.', ',')}M`;
+    }
+    if (abs >= 1_000_000) {
+        return `Rp ${(amount / 1_000_000).toFixed(1).replace('.', ',')} jt`;
+    }
+    return formatRupiah(amount);
+}
+
 export function formatQty(qty: number): string {
     return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 }).format(qty);
 }
@@ -71,6 +82,29 @@ export function formatTimeWIB(iso: string): string {
         hour: '2-digit',
         minute: '2-digit',
     }).format(d);
+}
+
+export function getCategoryVisual(category: string): { icon: string; colorClass: string } {
+    switch (category) {
+        case 'Cat & Pelapis':
+            return { icon: 'ph-fill ph-paint-brush', colorClass: 'bg-orange-100 text-brand-orange' };
+        case 'Pipa & Fitting':
+            return { icon: 'ph-fill ph-pipe', colorClass: 'bg-blue-100 text-brand-blue' };
+        case 'Semen & Material Dasar':
+            return { icon: 'ph-fill ph-wall', colorClass: 'bg-zinc-800 text-white' };
+        case 'Besi & Baja':
+            return { icon: 'ph-fill ph-cube', colorClass: 'bg-slate-200 text-slate-700' };
+        case 'Paku, Baut & Mur':
+            return { icon: 'ph-fill ph-hammer', colorClass: 'bg-zinc-200 text-zinc-700' };
+        case 'Kelistrikan':
+            return { icon: 'ph-fill ph-lightning', colorClass: 'bg-amber-100 text-amber-600' };
+        case 'Kayu & Triplek':
+            return { icon: 'ph-fill ph-stack', colorClass: 'bg-amber-900/10 text-amber-800' };
+        case 'Alat Pertukangan':
+            return { icon: 'ph-fill ph-wrench', colorClass: 'bg-stone-200 text-stone-700' };
+        default:
+            return { icon: 'ph-fill ph-package', colorClass: 'bg-emerald-100 text-brand-green' };
+    }
 }
 
 const categoryRules: Array<{ category: string; keywords: string[] }> = [
@@ -123,4 +157,3 @@ export function detectCategory(name: string): string {
     }
     return 'Lain-lain';
 }
-
