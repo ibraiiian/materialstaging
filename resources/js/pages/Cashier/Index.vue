@@ -71,7 +71,7 @@ function executeVoid() {
 </script>
 
 <template>
-    <Head title="Kasir Cepat — Toko Makmur Material POS" />
+    <Head title="Kasir Cepat — Karib Material" />
 
     <AppLayout
         active-nav="cashier"

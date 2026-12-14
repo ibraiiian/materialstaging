@@ -121,14 +121,14 @@ function onExportSubmit() {
 </script>
 
 <template>
-    <Head title="Dashboard — Toko Makmur Material POS" />
+    <Head title="Dashboard — Karib Material" />
 
     <AppLayout active-nav="dashboard" :pending-count="summary.pending_stage_count">
         <!-- Top Header Row -->
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 text-xs text-slate-400 font-medium mb-1">
-                    <span>Toko Makmur</span>
+                    <span>Karib Material</span>
                     <i class="ph ph-caret-right text-[10px]"></i>
                     <span class="text-slate-600">Dashboard Operasional</span>
                 </div>

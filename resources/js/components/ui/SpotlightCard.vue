@@ -52,3 +52,4 @@ const spotlightStyle = computed(() => ({
         </div>
     </div>
 </template>
+

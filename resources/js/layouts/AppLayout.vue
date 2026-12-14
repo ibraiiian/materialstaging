@@ -11,7 +11,7 @@ const props = withDefaults(
         storeName?: string;
     }>(),
     {
-        storeName: 'Toko Makmur',
+        storeName: 'Karib Material',
     },
 );
 
@@ -95,7 +95,7 @@ function handleFabClick() {
                                 POS
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500 font-medium truncate">Material &amp; Staging</p>
+                        <p class="text-[11px] text-slate-500 font-medium truncate">POS &amp; Data Staging</p>
                     </div>
                 </Link>
             </div>
@@ -272,7 +272,7 @@ function handleFabClick() {
                     </div>
                     <div>
                         <h1 class="text-sm font-bold text-slate-900 leading-tight">{{ storeName }}</h1>
-                        <p class="text-[11px] text-slate-500">Material POS &amp; Staging</p>
+                        <p class="text-[11px] text-slate-500">POS &amp; Data Staging</p>
                     </div>
                 </Link>
 

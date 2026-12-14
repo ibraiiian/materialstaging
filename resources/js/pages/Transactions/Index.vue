@@ -75,7 +75,7 @@ function executeVoid() {
 </script>
 
 <template>
-    <Head title="Riwayat Transaksi — Sistem Staging Toko Bangunan" />
+    <Head title="Riwayat Transaksi — Karib Material" />
 
     <AppLayout active-nav="history" :pending-count="summary.pending_stage_count">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

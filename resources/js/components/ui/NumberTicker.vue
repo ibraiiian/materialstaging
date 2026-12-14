@@ -79,3 +79,4 @@ const formatted = computed(() => {
 <template>
     <span class="tabular-nums">{{ formatted }}</span>
 </template>
+

@@ -60,7 +60,7 @@ function onSearchInput() {
 </script>
 
 <template>
-    <Head title="Master Staging — Sistem Staging Toko Bangunan" />
+    <Head title="Master Staging — Karib Material" />
 
     <AppLayout active-nav="staging" :pending-count="stats.pending_count">
         <!-- Desktop Top Bar -->
