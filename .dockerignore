@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+public/build
+public/hot
+storage/framework/air*
+storage/logs/*.log
+app
+app.exe
+.DS_Store
