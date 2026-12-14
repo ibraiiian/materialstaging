@@ -199,7 +199,7 @@ function onExportSubmit() {
                     <p class="mt-3 text-2xl font-bold text-slate-950 tracking-tight">
                         <NumberTicker :value="summary.week_total" format="rupiah" />
                     </p>
-                    <p class="mt-2 text-xs text-slate-400">Akumulasi sejak Senin 00:00 WIB</p>
+                    <p class="mt-2 text-xs text-slate-400">Akumulasi 7 hari terakhir (WIB)</p>
                 </div>
             </SpotlightCard>
 

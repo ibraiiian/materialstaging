@@ -11,7 +11,7 @@ func TestPeriodBoundsWIB(t *testing.T) {
 	bounds := PeriodBounds(utcMoment)
 
 	wantDay := time.Date(2026, 12, 11, 0, 0, 0, 0, WIB())
-	wantWeek := time.Date(2026, 12, 7, 0, 0, 0, 0, WIB()) // Monday Dec 7, 2026
+	wantWeek := time.Date(2026, 12, 5, 0, 0, 0, 0, WIB()) // 7-day rolling window Dec 5..Dec 11
 	wantMonth := time.Date(2026, 12, 1, 0, 0, 0, 0, WIB())
 
 	if !bounds.DayStart.Equal(wantDay) {
@@ -25,13 +25,13 @@ func TestPeriodBoundsWIB(t *testing.T) {
 	}
 }
 
-func TestPeriodBoundsSundayWIB(t *testing.T) {
-	// 2026-12-13 23:45 WIB is Sunday night; Monday start must still be Dec 7.
-	sundayNight := time.Date(2026, 12, 13, 23, 45, 0, 0, WIB())
-	bounds := PeriodBounds(sundayNight)
+func TestPeriodBoundsMondayWIB(t *testing.T) {
+	// On Monday Dec 14, rolling 7-day window starts Tuesday Dec 8 so it stays distinct from Today.
+	monday := time.Date(2026, 12, 14, 17, 30, 0, 0, WIB())
+	bounds := PeriodBounds(monday)
 
-	wantWeek := time.Date(2026, 12, 7, 0, 0, 0, 0, WIB())
+	wantWeek := time.Date(2026, 12, 8, 0, 0, 0, 0, WIB())
 	if !bounds.WeekStart.Equal(wantWeek) {
-		t.Fatalf("WeekStart on Sunday = %v, want %v", bounds.WeekStart, wantWeek)
+		t.Fatalf("WeekStart on Monday = %v, want %v", bounds.WeekStart, wantWeek)
 	}
 }

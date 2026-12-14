@@ -41,14 +41,11 @@ type Summary struct {
 	PendingStageCount int   `json:"pending_stage_count"`
 }
 
-// PeriodBounds computes the start of day, week (Monday 00:00 WIB), and month (day 1 00:00 WIB).
+// PeriodBounds computes the start of today, rolling 7 days (inclusive of today), and month (day 1 00:00 WIB).
 func PeriodBounds(now time.Time) Bounds {
 	wib := now.In(wibLocation)
 	dayStart := time.Date(wib.Year(), wib.Month(), wib.Day(), 0, 0, 0, 0, wibLocation)
-
-	// Convert Go's Sunday=0..Saturday=6 into days elapsed since Monday.
-	daysSinceMonday := (int(wib.Weekday()) + 6) % 7
-	weekStart := dayStart.AddDate(0, 0, -daysSinceMonday)
+	weekStart := dayStart.AddDate(0, 0, -6)
 	monthStart := time.Date(wib.Year(), wib.Month(), 1, 0, 0, 0, 0, wibLocation)
 
 	return Bounds{
