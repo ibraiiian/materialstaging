@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY vite.config.ts tsconfig.json ./
+COPY public ./public
 COPY resources ./resources
 RUN npm run build
 
@@ -23,7 +24,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o app .
 FROM alpine:3.21
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates tzdata
+RUN apk add --no-cache ca-certificates tzdata && \
+    mkdir -p /app/storage/logs /app/storage/framework/sessions /app/storage/app/private /app/storage/app/public
 
 COPY --from=backend /app/app ./app
 COPY --from=frontend /app/public ./public
