@@ -1,12 +1,25 @@
-# Sistem Staging Data & Kasir Cepat Toko Bangunan
+# Karib Material: Kasir Cepat & Staging Data Toko Bangunan
 
 Aplikasi kasir cepat (*single-page application*) untuk mencatat transaksi penjualan toko bangunan secara instan, menghitung omzet real-time dalam zona waktu **WIB (`Asia/Jakarta`)**, menstandarkan nama/ukuran/satuan & kategori barang secara otomatis, mendeduplikasi master barang staging, serta mengekspor data siap impor ke format **CSV UTF-8 BOM**.
+
+## Fitur
+
+| Halaman | Isi |
+|---|---|
+| Dashboard (`/`) | Omzet hari ini, minggu ini, dan bulan ini, tren 7 hari, omzet per kategori, transaksi terbaru |
+| Kasir (`/kasir`) | Catat penjualan satu barang per kirim, dengan saran nama barang dari data staging |
+| Riwayat (`/riwayat`) | Lihat, ubah, atau batalkan transaksi |
+| Master Staging (`/staging`) | Rapikan data barang, atur ulang status, dan ekspor CSV |
+
+Keempat fase MVP sudah selesai. Rinciannya ada di [docs/README.md](docs/README.md).
+
+> **Penting:** aplikasi ini belum punya login, sesuai rancangan MVP untuk satu toko. Siapa pun yang bisa membuka alamatnya bisa melihat dan mengubah transaksi. Jalankan di komputer atau jaringan toko saja, atau pasang pengaman akses di depannya sebelum diisi data asli dan dibuka ke internet.
 
 ## Stack Teknologi
 
 - **Backend:** [Laravel Go](https://go.laravel.com) (`Go 1.27+`)
 - **Frontend:** Vue 3 + Inertia.js v3 + Tailwind CSS v4 + Three.js + Phosphor Icons
-- **Database:** PostgreSQL 17 native (tanpa OrbStack/Docker)
+- **Database:** PostgreSQL 17 native untuk pengembangan lokal (tanpa OrbStack/Docker)
 
 ---
 
@@ -59,6 +72,12 @@ npm run build
 go build -o app .
 ./app serve
 ```
+
+### Deploy dengan Docker atau Railway
+
+`Dockerfile` membangun aset Vue dan binary Go menjadi satu image. Saat container menyala, `docker-entrypoint.sh` menjalankan migrasi lalu server di port `8080` (atau nilai `PORT`).
+
+`railway.json` sudah mengarah ke Dockerfile itu dan memakai `/up` untuk cek kesehatan. Isi `APP_KEY`, `APP_URL`, dan `DATABASE_URL` di server.
 
 ---
 
